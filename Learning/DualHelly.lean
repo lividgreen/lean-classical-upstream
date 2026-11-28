@@ -44,12 +44,13 @@ open Cslib.MachineLearning.PACLearning (ConceptClass)
 variable {α : Type*}
 
 /-- The learner's hypothesis after every history `C` realizes lies in `H`. -/
-def HypothesesIn (A : OnlineLearner α) (C H : ConceptClass α Bool) : Prop :=
+def HypothesesIn (A : OnlineLearner α Bool) (C H : ConceptClass α Bool) : Prop :=
   ∀ h : List (α × Bool), Realizable C h → A h ∈ H
 
 /-- One more round adds one mistake exactly when the learner's prediction after the history is
 wrong. -/
-theorem mistakes_append_singleton (A : OnlineLearner α) (L : List (α × Bool)) (p : α × Bool) :
+theorem mistakes_append_singleton (A : OnlineLearner α Bool) (L : List (α × Bool))
+    (p : α × Bool) :
     mistakes A (L ++ [p]) = mistakes A L + if A L p.1 = p.2 then 0 else 1 := by
   obtain ⟨x, y⟩ := p
   unfold mistakes
@@ -73,7 +74,7 @@ gets wrong somewhere, and every at most `m` of whose examples some concept of `C
 whose hypotheses after the histories `C` realizes lie in `H` makes exactly `m` mistakes on some
 sequence of `m` examples of `S` that `C` realizes: at each round the hypothesis lies in `H`, so it
 gets some example of `S` wrong, and that example is presented next. -/
-theorem exists_mistakes_eq {A : OnlineLearner α} {C H : ConceptClass α Bool}
+theorem exists_mistakes_eq {A : OnlineLearner α Bool} {C H : ConceptClass α Bool}
     (hA : HypothesesIn A C H) {S : Set (α × Bool)}
     (hS : ∀ g ∈ H, ∃ p ∈ S, g p.1 ≠ p.2) {m : ℕ}
     (hm : ∀ T : Finset (α × Bool), (T : Set (α × Bool)) ⊆ S → T.card ≤ m →
@@ -104,7 +105,7 @@ theorem exists_mistakes_eq {A : OnlineLearner α} {C H : ConceptClass α Bool}
 
 /-- **The dual Helly lower bound, against the mistake bound.** In the setting of
 `DualHelly.exists_mistakes_eq`, the learner's mistake bound on `C` is at least `m`. -/
-theorem le_mistakeBound {A : OnlineLearner α} {C H : ConceptClass α Bool}
+theorem le_mistakeBound {A : OnlineLearner α Bool} {C H : ConceptClass α Bool}
     (hA : HypothesesIn A C H) {S : Set (α × Bool)}
     (hS : ∀ g ∈ H, ∃ p ∈ S, g p.1 ≠ p.2) {m : ℕ}
     (hm : ∀ T : Finset (α × Bool), (T : Set (α × Bool)) ⊆ S → T.card ≤ m →
@@ -118,7 +119,7 @@ theorem le_mistakeBound {A : OnlineLearner α} {C H : ConceptClass α Bool}
 `C` realizes lie in `H`, against a concept `c` of `C` that no member of `H` equals, errs at every
 round on some stream of instances labelled by `c`: the adversary presents, at each round, an
 instance on which the current hypothesis differs from `c`. -/
-theorem exists_stream_mistakes_eq {A : OnlineLearner α} {C H : ConceptClass α Bool}
+theorem exists_stream_mistakes_eq {A : OnlineLearner α Bool} {C H : ConceptClass α Bool}
     (hA : HypothesesIn A C H) {c : α → Bool} (hc : c ∈ C)
     (hcH : ∀ g ∈ H, ∃ x, g x ≠ c x) :
     ∃ x : ℕ → α, ∀ n, mistakes A ((List.range n).map fun t => (x t, c (x t))) = n := by
@@ -165,7 +166,8 @@ theorem exists_stream_mistakes_eq {A : OnlineLearner α} {C H : ConceptClass α 
 `C` all four functions to `Bool`, `H` the two constant functions, `S` the two examples
 `(0, true)` and `(1, false)`, `m = 1`, and the learner predicting the constant `true`. -/
 theorem exists_mistakes_eq_nonvacuous :
-    HypothesesIn (fun _ _ => true : OnlineLearner (Fin 2)) (Set.univ : ConceptClass (Fin 2) Bool)
+    HypothesesIn (fun _ _ => true : OnlineLearner (Fin 2) Bool)
+      (Set.univ : ConceptClass (Fin 2) Bool)
         ({fun _ => true, fun _ => false} : ConceptClass (Fin 2) Bool) ∧
       (∀ g ∈ ({fun _ => true, fun _ => false} : ConceptClass (Fin 2) Bool),
         ∃ p ∈ ({(0, true), (1, false)} : Set (Fin 2 × Bool)), g p.1 ≠ p.2) ∧
@@ -185,7 +187,7 @@ theorem exists_mistakes_eq_nonvacuous :
 `Fin 2 → Bool` with `C` the two coordinate functions, `H` the first coordinate alone, `c` the
 second coordinate, and the learner always predicting the first coordinate. -/
 theorem exists_stream_mistakes_eq_nonvacuous :
-    HypothesesIn (fun _ v => v 0 : OnlineLearner (Fin 2 → Bool))
+    HypothesesIn (fun _ v => v 0 : OnlineLearner (Fin 2 → Bool) Bool)
         ({fun v => v 0, fun v => v 1} : ConceptClass (Fin 2 → Bool) Bool)
         ({fun v => v 0} : ConceptClass (Fin 2 → Bool) Bool) ∧
       (fun v : Fin 2 → Bool => v 1) ∈

@@ -220,16 +220,17 @@ def d0V (inst x : ℕ) : ℕ := conjDecideVal (extInst inst (mkEx 0 x))
 def d1V (inst x : ℕ) : ℕ := conjDecideVal (extInst inst (mkEx 1 x))
 /-- `1` iff exactly one of `d0V`, `d1V` succeeds. -/
 def forcedFlagV (inst x : ℕ) : ℕ :=
-  bitOr (bitAnd (d0V inst x) (bitNot (d1V inst x))) (bitAnd (d1V inst x) (bitNot (d0V inst x)))
+  bOr (bAnd (d0V inst x) (bNot (d1V inst x))) (bAnd (d1V inst x) (bNot (d0V inst x)))
 /-- The forced label, valid only when `forcedFlagV ≠ 0`. -/
-def forcedLabelV (inst x : ℕ) : ℕ := bitAnd (forcedFlagV inst x) (d1V inst x)
+def forcedLabelV (inst x : ℕ) : ℕ := bAnd (forcedFlagV inst x) (d1V inst x)
 
 theorem val_cForced (inst x : ℕ) :
     forcedVal inst x = Nat.pair (forcedFlagV inst x) (forcedLabelV inst x) := by
   unfold forcedVal cForced
   rw [val_comp, val_cD01]
   simp only [cForcedCore, cFlagCore, cLabelCore, cD0core, cD1core, val_pair, val_comp, val_left,
-    val_right, val_cAnd', val_cOr', val_cNot', Nat.unpair_pair, forcedFlagV, forcedLabelV, d0V, d1V]
+    val_right, val_cAnd_eq_bAnd, val_cOr_eq_bOr, val_cNot_eq_bNot, Nat.unpair_pair, forcedFlagV,
+    forcedLabelV, d0V, d1V]
 
 /-! ### Bridging a single extended decision to `ExistsConsistentConj` -/
 
@@ -531,50 +532,50 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
     have hb : val cD1core (Nat.pair d0 d1) ≤ 1 := by rw [hvD1]; exact h1
     have := tc_cNot_bit hb
     simp only [tc_comp]; omega
-  have hvNotD1 : val (comp cNot cD1core) (Nat.pair d0 d1) = bitNot d1 := by
-    simp [val_comp, val_cNot', hvD1]
+  have hvNotD1 : val (comp cNot cD1core) (Nat.pair d0 d1) = bNot d1 := by
+    simp [val_comp, val_cNot_eq_bNot, hvD1]
   have hNotD0 : tc (comp cNot cD0core) (Nat.pair d0 d1) ≤ 14 := by
     have := hD0
     have hb : val cD0core (Nat.pair d0 d1) ≤ 1 := by rw [hvD0]; exact h0
     have := tc_cNot_bit hb
     simp only [tc_comp]; omega
-  have hvNotD0 : val (comp cNot cD0core) (Nat.pair d0 d1) = bitNot d0 := by
-    simp [val_comp, val_cNot', hvD0]
+  have hvNotD0 : val (comp cNot cD0core) (Nat.pair d0 d1) = bNot d0 := by
+    simp [val_comp, val_cNot_eq_bNot, hvD0]
   have hAnd1 : tc cAnd (val (pair cD0core (comp cNot cD1core)) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvD0, hvNotD1]
-    exact tc_cAnd_bit h0 (bitNot_le_one _)
+    exact tc_cAnd_bit h0 (bNot_le_one _)
   have hPair1 : tc (pair cD0core (comp cNot cD1core)) (Nat.pair d0 d1) ≤ 16 := by
     have := hD0; have := hNotD1; simp only [tc_pair]; omega
   have hBranch1 : tc (comp cAnd (pair cD0core (comp cNot cD1core))) (Nat.pair d0 d1) ≤ 221 := by
     have := hPair1; have := hAnd1; simp only [tc_comp]; omega
   have hvBranch1 : val (comp cAnd (pair cD0core (comp cNot cD1core))) (Nat.pair d0 d1)
-      = bitAnd d0 (bitNot d1) := by
-    simp [val_comp, val_pair, val_cAnd', hvD0, hvNotD1]
+      = bAnd d0 (bNot d1) := by
+    simp [val_comp, val_pair, val_cAnd_eq_bAnd, hvD0, hvNotD1]
   have hAnd2 : tc cAnd (val (pair cD1core (comp cNot cD0core)) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvD1, hvNotD0]
-    exact tc_cAnd_bit h1 (bitNot_le_one _)
+    exact tc_cAnd_bit h1 (bNot_le_one _)
   have hPair2 : tc (pair cD1core (comp cNot cD0core)) (Nat.pair d0 d1) ≤ 16 := by
     have := hD1; have := hNotD0; simp only [tc_pair]; omega
   have hBranch2 : tc (comp cAnd (pair cD1core (comp cNot cD0core))) (Nat.pair d0 d1) ≤ 221 := by
     have := hPair2; have := hAnd2; simp only [tc_comp]; omega
   have hvBranch2 : val (comp cAnd (pair cD1core (comp cNot cD0core))) (Nat.pair d0 d1)
-      = bitAnd d1 (bitNot d0) := by
-    simp [val_comp, val_pair, val_cAnd', hvD1, hvNotD0]
+      = bAnd d1 (bNot d0) := by
+    simp [val_comp, val_pair, val_cAnd_eq_bAnd, hvD1, hvNotD0]
   have hPairBoth : tc (pair (comp cAnd (pair cD0core (comp cNot cD1core)))
       (comp cAnd (pair cD1core (comp cNot cD0core)))) (Nat.pair d0 d1) ≤ 443 := by
     have := hBranch1; have := hBranch2; simp only [tc_pair]; omega
   have hOr : tc cOr (val (pair (comp cAnd (pair cD0core (comp cNot cD1core)))
       (comp cAnd (pair cD1core (comp cNot cD0core)))) (Nat.pair d0 d1)) ≤ 21 := by
     rw [val_pair, hvBranch1, hvBranch2]
-    exact tc_cOr_bit (bitAnd_le_one _ _) (bitAnd_le_one _ _)
+    exact tc_cOr_bit (bAnd_le_one _ _) (bAnd_le_one _ _)
   have hFlag : tc cFlagCore (Nat.pair d0 d1) ≤ 465 := by
     have := hPairBoth; have := hOr; simp only [cFlagCore, tc_comp]; omega
   have hvFlag : val cFlagCore (Nat.pair d0 d1)
-      = bitOr (bitAnd d0 (bitNot d1)) (bitAnd d1 (bitNot d0)) := by
-    simp only [cFlagCore, val_comp, val_pair, val_cOr', hvBranch1, hvBranch2]
+      = bOr (bAnd d0 (bNot d1)) (bAnd d1 (bNot d0)) := by
+    simp only [cFlagCore, val_comp, val_pair, val_cOr_eq_bOr, hvBranch1, hvBranch2]
   have hAnd3 : tc cAnd (val (pair cFlagCore cD1core) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvFlag, hvD1]
-    exact tc_cAnd_bit (bitOr_le_one _ _) h1
+    exact tc_cAnd_bit (bOr_le_one _ _) h1
   have hPair3 : tc (pair cFlagCore cD1core) (Nat.pair d0 d1) ≤ 467 := by
     have := hFlag; have := hD1; simp only [tc_pair]; omega
   have hLabel : tc cLabelCore (Nat.pair d0 d1) ≤ 672 := by
@@ -660,8 +661,8 @@ theorem polyTime_forced : PolyTimeOn ForcedWF (fun p => forcedVal p.unpair.1 p.u
     nlinarith [hraw, hF, hpow]
   · refine ⟨3, 0, fun p _ => ?_⟩
     change Nat.size (forcedVal p.unpair.1 p.unpair.2) ≤ 3 * (Nat.size p + 1) ^ 0 + 3
-    have h1 : forcedFlagV p.unpair.1 p.unpair.2 ≤ 1 := bitOr_le_one _ _
-    have h2 : forcedLabelV p.unpair.1 p.unpair.2 ≤ 1 := bitAnd_le_one _ _
+    have h1 : forcedFlagV p.unpair.1 p.unpair.2 ≤ 1 := bOr_le_one _ _
+    have h2 : forcedLabelV p.unpair.1 p.unpair.2 ≤ 1 := bAnd_le_one _ _
     have hval3 : forcedVal p.unpair.1 p.unpair.2 ≤ 3 := by
       rw [val_cForced]
       exact le_trans (pair_mono' h1 h2) (by decide)

@@ -3,20 +3,6 @@ module
 public import ShannonInfo.AxiomAudit
 public import ShannonInfo.BitGuessing
 public import ShannonInfo.ChengCCC
-public import ShannonInfo.CslibFrontier.Probability.Conditioning
-public import ShannonInfo.CslibFrontier.Probability.Divergence
-public import ShannonInfo.CslibFrontier.Probability.Entropy
-public import ShannonInfo.CslibFrontier.Probability.PMF.Bind
-public import ShannonInfo.CslibFrontier.Probability.PMF.Event
-public import ShannonInfo.CslibFrontier.Probability.PMF.Expect
-public import ShannonInfo.CslibFrontier.Probability.PMF.Filter
-public import ShannonInfo.CslibFrontier.Probability.PMF.Map
-public import ShannonInfo.CslibFrontier.Probability.Product
-public import ShannonInfo.CslibFrontier.Probability.ProductConditioning
-public import ShannonInfo.CslibFrontier.Probability.ProductConditioning.SideInformation
-public import ShannonInfo.CslibFrontier.Probability.StatisticalDistance
-public import ShannonInfo.CslibFrontier.Probability.StatisticalDistance.CloseTo
-public import ShannonInfo.CslibFrontier.Probability.StatisticalDistance.TotalVariation
 public import ShannonInfo.FiniteInfoTheory
 
 /-!

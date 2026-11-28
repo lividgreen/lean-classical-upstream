@@ -1,5 +1,6 @@
 module
 
+public import CodeLayer.Code.SizeArith
 public import Mathlib.Computability.PartrecCode
 
 
@@ -26,9 +27,12 @@ value it computes carries no cap: `eval c n = Part.some (val c n)` for rfind'-fr
 
 ## Public surface
 The paired evaluator `evalT` with its projections `val` and `tc`, the step laws (`tc_pair`,
-`tc_comp`, `tc_prec_zero`, `tc_prec_succ` and the `val` twins), the fragment predicate `RfindFree`
-with the value-agreement theorem `eval_eq_val`, the loop bound `tc_prec_le`, and the space cost
-`spaceCost` with its loop bound `spaceCost_prec_le`.
+`tc_comp`, `tc_prec_zero`, `tc_prec_succ` and the `val` twins, with the `val` laws of the four base
+codes), the fragment predicate `RfindFree` with its constructor lemmas, its decision instance and
+the value-agreement theorem `eval_eq_val`, the constant codes `constCode`, the loop bounds
+`tc_prec_le` and `tc_prec_le'`, and the space cost `spaceCost` with its loop bound
+`spaceCost_prec_le`, its keystone `size_val_le_spaceCost` and its composition and pairing laws
+`spaceCost_comp_le` and `spaceCost_pair_le`.
 
 ## Scope
 Only the rfind'-free fragment (`zero succ left right pair comp prec`), on which `eval` is total.
@@ -91,6 +95,11 @@ theorem tc_comp (f g : Code) (n : ℕ) : tc (comp f g) n = tc g n + tc f (val g 
 theorem val_pair (f g : Code) (n : ℕ) : val (pair f g) n = Nat.pair (val f n) (val g n) := rfl
 theorem val_comp (f g : Code) (n : ℕ) : val (comp f g) n = val f (val g n) := rfl
 
+@[simp] theorem val_zero (n : ℕ) : val zero n = 0 := rfl
+@[simp] theorem val_succ (n : ℕ) : val succ n = n + 1 := rfl
+@[simp] theorem val_left (n : ℕ) : val left n = n.unpair.1 := rfl
+@[simp] theorem val_right (n : ℕ) : val right n = n.unpair.2 := rfl
+
 theorem tc_prec_zero (cf cg : Code) (a : ℕ) : tc (prec cf cg) (Nat.pair a 0) = tc cf a + 1 := by
   simp only [tc, evalT, Nat.unpaired, Nat.unpair_pair, Nat.rec_zero]
 
@@ -115,6 +124,30 @@ def RfindFree : Code → Prop
   | zero | succ | left | right => True
   | pair cf cg | comp cf cg | prec cf cg => RfindFree cf ∧ RfindFree cg
   | rfind' _ => False
+
+theorem rfindFree_pair {cf cg : Code} (hf : RfindFree cf) (hg : RfindFree cg) :
+    RfindFree (pair cf cg) := ⟨hf, hg⟩
+
+theorem rfindFree_comp {cf cg : Code} (hf : RfindFree cf) (hg : RfindFree cg) :
+    RfindFree (comp cf cg) := ⟨hf, hg⟩
+
+theorem rfindFree_prec {cf cg : Code} (hf : RfindFree cf) (hg : RfindFree cg) :
+    RfindFree (prec cf cg) := ⟨hf, hg⟩
+
+/-- A code that opens with an unbounded search is outside the fragment. -/
+theorem not_rfindFree_rfind' (cf : Code) : ¬ RfindFree (rfind' cf) := fun h => h
+
+/-- Membership in the fragment is decidable, by recursion on the code. -/
+instance : DecidablePred RfindFree := fun c => by
+  induction c with
+  | zero => exact isTrue trivial
+  | succ => exact isTrue trivial
+  | left => exact isTrue trivial
+  | right => exact isTrue trivial
+  | pair cf cg ihf ihg => exact @instDecidableAnd _ _ ihf ihg
+  | comp cf cg ihf ihg => exact @instDecidableAnd _ _ ihf ihg
+  | prec cf cg ihf ihg => exact @instDecidableAnd _ _ ihf ihg
+  | rfind' cf _ => exact isFalse (not_rfindFree_rfind' cf)
 
 /-- **Value-agreement.** On the rfind'-free fragment the value component of `evalT` is exactly
 `eval`: `eval c n = Part.some (val c n)`. So the cost `tc` is charged along the GENUINE computation
@@ -151,6 +184,37 @@ theorem eval_eq_val : ∀ {c : Code}, RfindFree c → ∀ n, eval c n = Part.som
           rw [eval_prec_succ, ihm, Part.bind_eq_bind, Part.bind_some, ihg hg _, val_prec_succ]
   | rfind' cf _ => intro hc; exact hc.elim
 
+/-! ## The constant codes
+
+`constCode c` is the `c`-fold successor tower `succ ∘ ⋯ ∘ succ ∘ zero`. It is `rfind'`-free, its
+value is `c` on every input, and its step count is linear in `c`. -/
+
+/-- The `c`-fold successor tower `succ ∘ ⋯ ∘ succ ∘ zero` computing the constant `c`. -/
+def constCode : ℕ → Code
+  | 0 => zero
+  | (c + 1) => comp succ (constCode c)
+
+/-- `constCode c` is Mathlib's unary constant tower `Code.const c`. -/
+theorem constCode_eq_const (c : ℕ) : constCode c = Code.const c := by
+  induction c with
+  | zero => rfl
+  | succ d ih => simp only [constCode, Code.const, ih]
+
+theorem val_constCode (c n : ℕ) : val (constCode c) n = c := by
+  induction c with
+  | zero => rfl
+  | succ d ih => simp only [constCode, val_comp, val_succ, ih]
+
+theorem rfindFree_constCode (c : ℕ) : RfindFree (constCode c) := by
+  induction c with
+  | zero => trivial
+  | succ d ih => exact ⟨trivial, ih⟩
+
+theorem tc_constCode_le (c n : ℕ) : tc (constCode c) n ≤ 2 * c + 1 := by
+  induction c with
+  | zero => simp [constCode]
+  | succ d ih => simp only [constCode, tc_comp, tc_succ]; omega
+
 /-! ## The `prec` bound — a magnitude-INDEPENDENT linear bound for `prec`
 
 The generic engine: if the step code `cg` costs at most `B` on EVERY input (a uniform bound), then
@@ -165,6 +229,23 @@ theorem tc_prec_le {cf cg : Code} {B : ℕ} (hcg : ∀ x, tc cg x ≤ B) (a n : 
   | succ m ih =>
       rw [tc_prec_succ, Nat.mul_succ]
       have hb := hcg (Nat.pair a (Nat.pair m (val (prec cf cg) (Nat.pair a m))))
+      omega
+
+/-- The exact per-iteration refinement of `tc_prec_le`: only the ACTUAL iteration inputs need the
+per-step bound `B` (not all of `ℕ`), so a per-step cost that grows with the accumulator is fine as
+long as it stays `≤ B` on the states the loop visits. -/
+theorem tc_prec_le' {cf cg : Code} {a B : ℕ} :
+    ∀ n, (∀ i, i < n →
+        tc cg (Nat.pair a (Nat.pair i (val (prec cf cg) (Nat.pair a i)))) ≤ B) →
+      tc (prec cf cg) (Nat.pair a n) ≤ tc cf a + (B + 1) * n + 1 := by
+  intro n
+  induction n with
+  | zero => intro _; rw [tc_prec_zero]; omega
+  | succ m ih =>
+      intro hcg
+      rw [tc_prec_succ, Nat.mul_succ]
+      have hstep := hcg m (Nat.lt_succ_self m)
+      have hih := ih (fun i hi => hcg i (Nat.lt_succ_of_lt hi))
       omega
 
 /-! ## A native SPACE cost: the maximum intermediate bitlength
@@ -283,5 +364,80 @@ computation, not along a surrogate. -/
 theorem eval_prec_acc {cf cg : Code} (hc : RfindFree (prec cf cg)) (a m : ℕ) :
     eval (prec cf cg) (Nat.pair a m) = Part.some (val (prec cf cg) (Nat.pair a m)) :=
   eval_eq_val hc (Nat.pair a m)
+
+
+/-! ## The keystone: an output is no wider than the workspace that produced it -/
+
+/-- **Outputs stay within grade.** The value a code computes never has more bits than the workspace
+charged for computing it. Every clause of `spaceCost` accounts for the value formed at that node —
+a base node maxes its input with its output, `pair` maxes in the bit-length of the pair it forms,
+`comp` and bounded recursion inherit the account of the node that produced the result — so the
+bound is structural, one case per constructor.
+
+The `RfindFree` hypothesis is essential rather than incidental: `spaceCost` prices `rfind'` as the
+placeholder `0`, and no output bit-length is bounded by `0`. -/
+theorem size_val_le_spaceCost :
+    ∀ {c : Code}, RfindFree c → ∀ n, Nat.size (val c n) ≤ spaceCost c n := by
+  intro c
+  induction c with
+  | zero => intro _ n; exact le_max_right (Nat.size n) (Nat.size 0)
+  | succ => intro _ n; exact le_max_right (Nat.size n) (Nat.size (n + 1))
+  | left => intro _ n; exact le_max_right (Nat.size n) (Nat.size n.unpair.1)
+  | right => intro _ n; exact le_max_right (Nat.size n) (Nat.size n.unpair.2)
+  | pair cf cg _ _ =>
+      intro _ n
+      rw [val_pair, spaceCost_pair]
+      exact le_max_right _ _
+  | comp cf cg ihf _ =>
+      intro hc n
+      obtain ⟨hf, _⟩ := hc
+      rw [val_comp, spaceCost_comp]
+      exact le_max_of_le_right (ihf hf (val cg n))
+  | prec cf cg ihf ihg =>
+      intro hc n
+      obtain ⟨hf, hg⟩ := hc
+      obtain ⟨a, m, rfl⟩ : ∃ a m, n = Nat.pair a m :=
+        ⟨n.unpair.1, n.unpair.2, (Nat.pair_unpair n).symm⟩
+      cases m with
+      | zero =>
+          rw [val_prec_zero, spaceCost_prec_zero]
+          exact ihf hf a
+      | succ k =>
+          rw [val_prec_succ, spaceCost_prec_succ]
+          exact le_max_of_le_right (ihg hg _)
+  | rfind' cf _ => intro hc; exact hc.elim
+
+/-! ## The composite bound laws -/
+
+/-- **The composition law.** If `g` runs within `S` on `n`, and `f` runs within `S'` on every value
+of at most `S` bits, then `comp f g` runs within `max S S'` on `n`.
+
+The keystone is what makes the second hypothesis usable: `f` is applied to the value `g` produced,
+and `size_val_le_spaceCost` is exactly the guarantee that this value is one of those `f` was assumed
+to handle. Without it the hypothesis on `f` would have to be uniform over all inputs, which no space
+measure can satisfy (a leaf node holds its input). -/
+theorem spaceCost_comp_le {f g : Code} {n S S' : ℕ} (hg : RfindFree g)
+    (hgn : spaceCost g n ≤ S) (hf : ∀ v, Nat.size v ≤ S → spaceCost f v ≤ S') :
+    spaceCost (comp f g) n ≤ max S S' := by
+  rw [spaceCost_comp]
+  refine max_le (le_trans hgn (le_max_left _ _)) (le_trans ?_ (le_max_right _ _))
+  exact hf (val g n) (le_trans (size_val_le_spaceCost hg n) hgn)
+
+/-- **The pairing law.** If both components run within `S` on `n`, then `pair f g` runs within
+`2 * S`. The factor `2` is not slack in the argument but the price of the packing: `Nat.pair` is
+Cantor square pairing, whose result can be twice as wide as its wider component
+(`CodeSizeArith.size_pair_le_max`, with the constant attained at `Nat.pair 1 0`). The two
+sub-workspaces themselves contribute only `S`; the doubling is entirely the cost of *holding the
+pair*. -/
+theorem spaceCost_pair_le {f g : Code} {n S : ℕ} (hf : RfindFree f) (hg : RfindFree g)
+    (hfn : spaceCost f n ≤ S) (hgn : spaceCost g n ≤ S) :
+    spaceCost (pair f g) n ≤ 2 * S := by
+  rw [spaceCost_pair]
+  refine max_le (max_le (by omega) (by omega)) ?_
+  have hp := CodeSizeArith.size_pair_le_max (val f n) (val g n)
+  have hmax : max (Nat.size (val f n)) (Nat.size (val g n)) ≤ S :=
+    max_le (le_trans (size_val_le_spaceCost hf n) hfn)
+      (le_trans (size_val_le_spaceCost hg n) hgn)
+  omega
 
 end TimeCost

@@ -121,7 +121,7 @@ docstring carries the full statement and its boundary.
   semimeasure as any maximal one — `QB` is *a* universal semimeasure, not a
   unique object.
 
-- **The prefix machine's two textbook inequalities** (`PrefixPairKB.lean`,
+- **The prefix machine's textbook inequalities** (`PrefixPairKB.lean`,
   `PrefixModelCost.lean`): subadditivity, `KB (pair x y) ≤ KB x + KB y + c`
   (`KB_pair_le`) — one machine reads two descriptions back to back, the split
   unique because the universal machine's halting domain is prefix-free, and
@@ -130,6 +130,16 @@ docstring carries the full statement and its boundary.
   cost, `KB x ≤ K_bitlen x + 2 · size (K_bitlen x) + c`
   (`KB_le_K_bitlen_add_two_mul_size`): a plain description made
   self-delimiting at the price of its own length written in the Elias code.
+  The chain step beside them (`KB_chain_index_le`, the easy direction of
+  the chain rule, Li and Vitányi §3.9): for partial recursive `g` and a
+  computable field length `L`, `KB (g x y i) ≤ KB x + KB y + L x y + c` for
+  every `i < 2^(L x y)`, one machine reading two descriptions and then exactly
+  `L x y` raw bits, the constant fixed before every argument
+  (`exists_seqMachine` composes a prefix-free machine with a prefix-free tail).
+  At a description of a natural's bit-length followed by exactly that many
+  raw bits it gives `KB n ≤ size n + KB (size n) + c`
+  (`KB_le_size_add_KB_size`, Li and Vitányi), the easy half of the bound
+  `K(x) ≤ |x| + K(|x|) + O(1)`.
   Boundary: constants are code lengths, named rather than computed; no
   converse is proved here, and neither additive form between the plain and
   the prefix complexity is settled.
@@ -267,7 +277,13 @@ docstring carries the full statement and its boundary.
   step bound. A **second class** carries both theorems
   (`ConjunctionSolver.lean`, `ConjunctionPredictor.lean`), built in a separate
   module against the solver's public API alone, so the transfer between
-  classes is exercised rather than asserted.
+  classes is exercised rather than asserted. The same class is
+  **learnable from statistical queries** (`DecisionListLearnable.lean`):
+  the covering method run on queries over `cslib-frontier`'s model errs at
+  most `(4n + 2)·τ` for every distribution and target, in at most
+  `(2n + 1)·4n + 2` queries (`decisionList_sqLearnable`), and the class's
+  statistical-query dimension is polynomial in `n`
+  (`decisionList_sqDim_le`).
 
 - **Bayes-mixture redundancy** (`BayesRedundancy.lean`): a prequential
   mixture's regret is at most the log prior weight of the truth
@@ -295,15 +311,16 @@ docstring carries the full statement and its boundary.
   additive self-delimiting program-length measure, a code of logarithmic
   length for a constant, the Kraft–McMillan inequality over binary index
   codes bridged from Mathlib's, and the Kraft inequality of prefix complexity,
-  `∑ 2^{−KP} ≤ 1`.
+  `∑ 2^{−KP} ≤ 1`; and (`ConditionalComplexity.lean`, `RawBitCost.lean`)
+  the conditional measure with its program count, and that no code reaches a
+  number's bit length within a constant (`exists_KE_gt_size_add`); and that the
+  codes' weighted count is finite at a radius above one half, so the codes of
+  length at most `L` number at most `(231/200)·(2000/1003)^L` and every
+  nonempty finite set `S` of numbers has a member costing at least about
+  `1.0043·log₂ |S|` less a constant (`code_weight_sum_le`, `card_codes_le`, `exists_KE_ge_of_card`).
 - An integrated port of the **pointwise Birkhoff ergodic theorem** (from
   [lua-vr/pointwise-birkhoff](https://github.com/lua-vr/pointwise-birkhoff),
   Apache-2.0 — see NOTICE).
-- A port of **`cslib-frontier`'s probability modules** behind Holenstein's
-  Corollary 4.3 (`ShannonInfo/CslibFrontier/`, Apache-2.0 — see NOTICE): the
-  frontier's own files with the renames this toolchain needs, kept under the
-  frontier's namespaces and dropped for its modules once this package is on
-  its toolchain.
 
 - **Hoeffding for finite-state Markov chains under a spectral gap**
   (`MarkovHoeffding.lean`, `MixingHoeffding.lean`): every finite-state chain
@@ -440,7 +457,7 @@ docstring carries the full statement and its boundary.
   subobject classifier and equalizers (`classifier_universal`, `chi_unique`,
   `equalizer_universal`).
 
-### `Combinatorics` — property B and binomial sums
+### `Combinatorics` — property B, binomial sums and Kneser's theorem
 
 - **Erdős's count of two-colourings** (`PropertyB.lean`): a family of finite
   sets of at least two points each, the sum of `2^(−|A_i|)` over which is at
@@ -453,6 +470,14 @@ docstring carries the full statement and its boundary.
   the binomial coefficients `n choose i` over `i ≤ k` is at most `(e n / k)^k`
   (`Nat.sum_range_succ_choose_le_exp_mul_div_pow`), from each term's bound by
   `n^i / i!` and the exponential series.
+- **Kneser's addition theorem for the `j`-fold sumset** (`Kneser.lean`): in an
+  abelian group, for a nonempty finite set `s` and `j ≥ 1`, with `H` the
+  stabilizer of `j • s`, `j·|s + H| ≤ |j • s| + (j − 1)·|H|`
+  (`Finset.kneser_nsmul`; Kneser 1953, in the form of Tao and Vu, *Additive
+  Combinatorics*, §5.2), by induction on `j` from the two-set theorem
+  `Finset.add_kneser` of Bakšys and Dillies, ported here from
+  [`misc-yd`](https://github.com/YaelDillies/misc-yd) with its licence and
+  attribution (`Kneser/MulStab.lean`, `Kneser/Kneser.lean`).
 
 ## The labels, and where each result stands in Lean
 
@@ -498,8 +523,10 @@ in existence; corrections are welcome as issues.
 |---|---|---|---|---|
 | `CodeLayer` | `AdditiveComplexity`, `SerializationParse`, `PrefixInvariance` | helper | a self-delimiting serialization of `Nat.Partrec.Code` (a prefix code in Łukasiewicz's sense), its parser, and the invariance of its length | — |
 | `CodeLayer` | `BinaryConstant` | helper | a code of length `O(log n)` for the constant `n` | — |
+| `CodeLayer` | `RawBitCost` | helper | the binary constant's per-bit price from below, that no code reaches a number's bit length within a constant, by Kraft's inequality, and the encoding's program count below `2^L` by an exponential factor, from its grammar's generating function | — |
+| `CodeLayer` | `ConditionalComplexity` | helper | conditional complexity in the serialization's length, the least length of a code mapping `y` to `x`, with its bound by the unconditional one and the conditional program count (Li and Vitányi §2.1) | conditional complexity over its own description methods in `cslib-frontier`, with the symmetry of information |
 | `CodeLayer` | `BinaryKraft`, `PriorNormalization` | helper | Kraft–McMillan over binary index codes (Kraft 1949; McMillan 1956), bridged from Mathlib's | Mathlib's `InformationTheory/Coding` |
-| `CodeLayer` | `Code.EvalLaws`, `BitStringPrimrec`, `Code.BitGates`, `Code.SizeArith`, `TimeCost`, `PolyTime` | helper | evaluation laws of Mathlib's codes at every constructor but the search, bit-string computability, Boolean gates as codes with their cores' certificates and costs public, bit-length arithmetic of pairing and successor, and a step-counting cost model over `Nat.Partrec.Code` with its polynomial-bound predicate and that predicate's normal form | — |
+| `CodeLayer` | `Code.EvalLaws`, `BitStringPrimrec`, `Code.BitGates`, `Code.SizeArith`, `TimeCost`, `PolyTime`, `PolyGrowth` | helper | evaluation laws of Mathlib's codes at every constructor, the search's one-step unfolding among them, bit-string computability, Boolean gates as codes with their cores' certificates and costs public and the bit operations they compute, bit-length arithmetic of pairing and successor, a step-counting and workspace cost model over `Nat.Partrec.Code` with its rfind-free fragment decidable, the polynomial-bound predicate with its normal form and its domain-relative algebra, and, apart so the gates import no asymptotics, the growth facts that place the identity and the second projection outside it | — |
 | `AIT` | `KolmogorovComplexity`, `KolmogorovBitlen` | duplicated | plain complexity on `Nat.Partrec.Code` and its uncomputability (Kolmogorov 1965; Shen, Uspensky and Vereshchagin, ch. 1) | Milovanov; `cslib-frontier`, over its own description methods, with the symmetry of information; `atlas-lean` |
 | `AIT` | `KolmogorovTimeBounded` | formalized | time-bounded complexity, equal to plain complexity eventually (Li and Vitányi §7.1) | Levin's `Kt`, another time-bounded measure, in timed-kt, later than this module; the same eventual equality for any description method in `cslib-frontier`, later than this module |
 | `AIT` | `PrefixMachine`, `PrefixMachinePrimrec`, `PrefixInvarianceKB`, `AlgorithmicProbability`, `CodingTheoremWeak`, `CodingTheoremBitwise`, `CodingTheoremDecoder`, `CodingTheorem`, `KraftChaitin`, `KraftMinimality`, `EliasBound`, `PrefixComplexity`, `PrefixCounting`, `PrefixPairKB`, `PrefixModelCost`, `HaltingProbability` | duplicated | prefix complexity, algorithmic probability, Levin's coding theorem, the Kraft–Chaitin assignment, the textbook inequalities and Chaitin's Ω (Chaitin 1975; Levin 1974; Shen, Uspensky and Vereshchagin, ch. 4 and Thm 100) | Milovanov, over an abstract optimal machine; Freer, a constructed prefix-free machine |
@@ -508,6 +535,7 @@ in existence; corrections are welcome as issues.
 | `ChaitinIncompleteness` | `TheoryProgression` | formalized | finite stages of a progression of theories, each appending a true unprovable sentence (Turing 1939; Feferman 1962) | — |
 | `Learning` | `SQObjects`, `SQOracle`, `SQEnvelope`, `SQBounds` | formalized | the statistical-query model: dimension, oracle simulated from samples, version-space envelope (Kearns 1998; Blum et al. 1994; Szörényi 2009) | `cslib-frontier`, the model with a correlational dimension, Szörényi's lower bound and the simulation by samples, later than this module; lean-pool, the dimension's definition |
 | `Learning` | `ConjunctionSolver`, `ConjunctionPredictor`, `DecisionListData`, `DecisionListSolver`, `DecisionListPredictor` | formalized | the conjunctions of Valiant and the decision lists of Rivest, correct and polynomial-step (Valiant 1984; Rivest 1987) | — |
+| `Learning` | `DecisionListLearnable` | formalized | the 1-decision lists of Rivest are learnable from statistical queries by the covering method, at tolerance `ε/(4n + 2)` and `(2n + 1)·4n + 2` queries, with their statistical-query dimension bounded (Kearns 1998, §6.1; Rivest 1987) | — |
 | `Learning` | `ParityElimination` | formalized | the elimination learner misses at most `n` times over the parities on `n` bits (Blum 1998, §4) | `cslib-frontier`, the halving learner's `log₂` bound, which gives the same count for a learner of another kind |
 | `Learning` | `DualHelly` | formalized | a learner whose hypotheses lie in a class `H` misses at least `K − 1` times, `K` the dual Helly number of the concept class relative to `H` (Hanneke, Livni and Moran 2021, Remark 1, from the equivalence-query literature and Littlestone 1988) | — |
 | `Learning` | `BayesRedundancy` | formalized | the Bayes-mixture redundancy bound and the Hellinger–log inequality | — |
@@ -528,9 +556,10 @@ in existence; corrections are welcome as issues.
 | `ShannonInfo` | `FiniteInfoTheory` | duplicated | finite entropy, mutual and conditional mutual information, data processing, Fano (Shannon 1948; Cover and Thomas) | the PFR project's entropy API; `cslib-frontier`, over probability mass functions in bits, with the tight Fano bound; `atlas-lean`; not in Mathlib, which has Kullback–Leibler divergence |
 | `ShannonInfo` | `BitGuessing` | formalized | a message of `ln \|V\|` nats about `N` uniform bits lets guessers that read it and the earlier bits be right on at most `N/2 + √(N ln \|V\| / 2)` bits on average, by the chain rule for relative entropy and Pinsker's inequality; the bound for indexing with the string's other bits on one side as side information (Nayak 1999, Theorem 2.3, at every position; Bar-Yossef, Jayram, Krauthgamer and Kumar 2004, Lemma 2, at a uniform position with a window of preceding bits), here averaged over the positions with every earlier bit read, a form neither states | — |
 | `ShannonInfo` | `ChengCCC` | formalized | the necessity bound of Cheng (2026), Theorem 4 | — |
-| `ShannonInfo` | the modules under `ShannonInfo/CslibFrontier/` | ported | probability mass functions on finite types: conditioning, products, entropy, divergence with Pinsker's inequality, statistical distance, and Holenstein's Corollary 4.3 on a product conditioned on an event with side information (Holenstein 2009), vendored from [`cslib-frontier`](https://github.com/cslib-community/cslib-frontier) with the renames this toolchain needs | that library, on a newer Lean; the modules here are dropped for its own once this package is on its toolchain |
 | `Combinatorics` | `PropertyB` | formalized | a family of sets of at least two points, the sum of `2^(−n)` over their sizes `n` at most one half, has property B (Erdős 1963, Theorem 1) | not in Mathlib; Isabelle's Archive of Formal Proofs has the uniform form, for families of sets of one size |
 | `Combinatorics` | `BinomialSum` | formalized | the sum of the binomial coefficients `n choose i` over `i ≤ k` is at most `(e n / k)^k` for `1 ≤ k ≤ n`, a textbook bound | no statement of it was found in Mathlib at the pinned revision, by a search of its binomial bounds |
+| `Combinatorics` | `Kneser` | formalized | the `j`-fold form of Kneser's addition theorem (Kneser 1953; Tao and Vu, *Additive Combinatorics*, §5.2) | the two-set theorem is in `misc-yd` (Bakšys and Dillies), ported here as `Kneser/`, the `j`-fold form derived from it here |
+| `Combinatorics` | `Kneser.MulStab`, `Kneser.Kneser` | ported | Kneser's addition theorem and its strict form, with the stabilizer's lemmas (Kneser 1953; the proof of DeVos), from `misc-yd` at commit `f2f1d413`, statements unchanged and one proof step re-bulleted | `misc-yd` (Bakšys and Dillies), not built as a dependency for a linter warning |
 
 ## Where the proofs here differ from the literature's
 
@@ -557,7 +586,7 @@ in existence; corrections are welcome as issues.
 
 - No `sorry`, `admit`, or `native_decide`; standard axioms only
   (`propext`, `Classical.choice`, `Quot.sound`).
-- **Build-enforced axiom hygiene**: 328 `#guard_msgs in #print axioms` guards
+- **Build-enforced axiom hygiene**: 367 `#guard_msgs in #print axioms` guards
   assert each capstone's exact axiom set — most in an audit module per library
   root and the Birkhoff port's own, the rest in-file in the modules they
   certify; `lake build` fails on any drift.

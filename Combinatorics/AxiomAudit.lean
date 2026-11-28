@@ -1,6 +1,7 @@
 module
 
 public import Combinatorics.BinomialSum
+public import Combinatorics.Kneser
 public import Combinatorics.PropertyB
 
 /-!
@@ -48,3 +49,14 @@ set_option linter.style.longLine false in
 /-- info: 'Nat.sum_range_succ_choose_le_exp_mul_div_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Nat.sum_range_succ_choose_le_exp_mul_div_pow
+
+-- Kneser's addition theorem for the `j`-fold sumset of one set, derived from the ported two-set form.
+set_option linter.style.longLine false in
+/-- info: 'Finset.kneser_nsmul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Finset.kneser_nsmul
+
+set_option linter.style.longLine false in
+/-- info: 'Finset.kneser_nsmul_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Finset.kneser_nsmul_nonvacuous

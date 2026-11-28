@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import ShannonInfo.CslibFrontier.Probability.Divergence
+import CslibFrontier.Probability.Divergence
 import ShannonInfo.FiniteInfoTheory
 
 /-!

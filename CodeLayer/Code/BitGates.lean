@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.IntervalCases
-public import CodeLayer.PolyTime
+public import CodeLayer.TimeCost
 
 /-!
 # A native bit-logic gate library
@@ -25,7 +25,10 @@ their own. The `tc` bounds all go through the uniform `tc_prec_le`.
 The public surface is the gates `cIsPos`, `cNot`, `cSwap`, `cOr`, `cAnd` and `cEqBit` with their
 `val` laws (`val_cIsPos`, `val_cNot`, `val_cOr`, `val_cAnd`, `val_cEqBit`, `val_cEqBit_bit`), their
 `RfindFree` certificates and `tc` bounds (`tc_cOr_le`, `tc_cAnd_le`, `tc_cEqBit_le`), and the
-`prec` cores `isPosCore`, `notCore` and `orCore` with the same three laws each.
+`prec` cores `isPosCore`, `notCore` and `orCore` with the same three laws each. The functions the
+gates compute are named `bNot`, `bAnd`, `bOr` and `bEq`, with the restatements of the `val` laws in
+their terms (`val_cNot_eq_bNot` and its siblings) and the small facts about them (`bNot_le_one` and
+its siblings).
 
 The module stays deliberately light over the cost model: these are Boolean primitives, and know
 nothing of the learners and arithmetic codes assembled from them.
@@ -206,6 +209,45 @@ theorem val_cAnd_le_one (a b : ℕ) : val cAnd (Nat.pair a b) ≤ 1 := by
   rw [val_cAnd]; split <;> [simp; split <;> simp]
 theorem val_cEqBit_le_one (a b : ℕ) : val cEqBit (Nat.pair a b) ≤ 1 := by
   rw [val_cEqBit]; split <;> split <;> simp
+
+/-! ### The semantic bit operations
+
+Each gate's `val` law, stated with the plain function it computes. The functions are total on `ℕ`
+and read an operand by zero or nonzero, so they agree with the Boolean operation exactly on bits;
+they are bit-valued whatever the operands. -/
+
+/-- `¬` on a bit: `1` at `0`, `0` elsewhere — the function `cNot` computes. -/
+def bNot (n : ℕ) : ℕ := if n = 0 then 1 else 0
+/-- `∧` on bits: `1` exactly when both operands are nonzero — the function `cAnd` computes. -/
+def bAnd (a b : ℕ) : ℕ := if a = 0 then 0 else (if b = 0 then 0 else 1)
+/-- `∨` on bits: `1` exactly when some operand is nonzero — the function `cOr` computes. -/
+def bOr (a b : ℕ) : ℕ := if a = 0 then (if b = 0 then 0 else 1) else 1
+/-- Bit-equality: `1` exactly when both operands are zero or both are nonzero — the function
+`cEqBit` computes. -/
+def bEq (a b : ℕ) : ℕ := if a = 0 then (if b = 0 then 1 else 0) else (if b = 0 then 0 else 1)
+
+theorem val_cNot_eq_bNot (n : ℕ) : val cNot n = bNot n := val_cNot n
+theorem val_cAnd_eq_bAnd (a b : ℕ) : val cAnd (Nat.pair a b) = bAnd a b := val_cAnd a b
+theorem val_cOr_eq_bOr (a b : ℕ) : val cOr (Nat.pair a b) = bOr a b := val_cOr a b
+theorem val_cEqBit_eq_bEq (a b : ℕ) : val cEqBit (Nat.pair a b) = bEq a b := val_cEqBit a b
+
+theorem bNot_le_one (n : ℕ) : bNot n ≤ 1 := by unfold bNot; split <;> simp
+theorem bAnd_le_one (a b : ℕ) : bAnd a b ≤ 1 := by
+    unfold bAnd; split <;> [simp; split <;> simp]
+theorem bOr_le_one (a b : ℕ) : bOr a b ≤ 1 := by
+    unfold bOr; split <;> [split <;> simp; simp]
+theorem bEq_le_one (a b : ℕ) : bEq a b ≤ 1 := by
+  unfold bEq; split <;> split <;> simp
+
+theorem bOr_ne_zero (a b : ℕ) : bOr a b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by
+  unfold bOr; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
+theorem bAnd_ne_zero (a b : ℕ) : bAnd a b ≠ 0 ↔ a ≠ 0 ∧ b ≠ 0 := by
+  unfold bAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
+theorem bNot_ne_zero (n : ℕ) : bNot n ≠ 0 ↔ n = 0 := by
+  unfold bNot; by_cases h : n = 0 <;> simp [h]
+theorem bAnd_eq_zero (a b : ℕ) : bAnd a b = 0 ↔ a = 0 ∨ b = 0 := by
+  unfold bAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
+theorem bAnd_le_left (a b : ℕ) : bAnd a b ≤ a := by unfold bAnd; split_ifs <;> omega
 
 /-- `tc` of the composite conjunction gate — linear in the input values (`O(1)` on bits). -/
 theorem tc_cAnd_le (a b : ℕ) : tc cAnd (Nat.pair a b) ≤ 2 * a + 2 * b + 200 := by

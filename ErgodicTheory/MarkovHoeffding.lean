@@ -1335,8 +1335,8 @@ omit [Nonempty V] in
 private theorem stepKernel_apply_singleton (P : V → V → ℝ) (x y : V) :
     stepKernel P x {y} = ENNReal.ofReal (P x y) := by
   unfold stepKernel ProbabilityTheory.Kernel.ofFunOfCountable
-  simp only [ProbabilityTheory.Kernel.coe_mk, MeasureTheory.Measure.finsetSum_apply,
-    MeasureTheory.Measure.smul_apply, smul_eq_mul,
+  simp only [ProbabilityTheory.Kernel.coe_mk, _root_.sum_apply,
+    _root_.smul_apply, smul_eq_mul,
     MeasureTheory.Measure.dirac_apply' _ (MeasurableSet.of_discrete)]
   rw [Finset.sum_eq_single y]
   · simp
@@ -1350,8 +1350,8 @@ private theorem stepKernel_isMarkovKernel (P : V → V → ℝ) (hP : Stochastic
     ProbabilityTheory.IsMarkovKernel (stepKernel P) := by
   refine ⟨fun x => ⟨?_⟩⟩
   unfold stepKernel ProbabilityTheory.Kernel.ofFunOfCountable
-  simp only [ProbabilityTheory.Kernel.coe_mk, MeasureTheory.Measure.finsetSum_apply,
-    MeasureTheory.Measure.smul_apply, smul_eq_mul,
+  simp only [ProbabilityTheory.Kernel.coe_mk, _root_.sum_apply,
+    _root_.smul_apply, smul_eq_mul,
     MeasureTheory.Measure.dirac_apply' _ (MeasurableSet.of_discrete), Set.indicator_univ,
     Pi.one_apply, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun y _ => hP.1 x y), hP.2 x, ENNReal.ofReal_one]
@@ -1383,7 +1383,7 @@ omit [Nonempty V] in
 private theorem piMeasure_apply_singleton (pi : V → ℝ) (x : V) :
     piMeasure pi {x} = ENNReal.ofReal (pi x) := by
   unfold piMeasure
-  simp only [MeasureTheory.Measure.finsetSum_apply, MeasureTheory.Measure.smul_apply,
+  simp only [_root_.sum_apply, _root_.smul_apply,
     smul_eq_mul, MeasureTheory.Measure.dirac_apply' _ (MeasurableSet.of_discrete)]
   rw [Finset.sum_eq_single x]
   · simp
@@ -1398,7 +1398,7 @@ private theorem piMeasure_isProbabilityMeasure (pi : V → ℝ) (hpos : ∀ x, 0
     MeasureTheory.IsProbabilityMeasure (piMeasure pi) := by
   constructor
   unfold piMeasure
-  simp only [MeasureTheory.Measure.finsetSum_apply, MeasureTheory.Measure.smul_apply,
+  simp only [_root_.sum_apply, _root_.smul_apply,
     smul_eq_mul, MeasureTheory.Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
     Pi.one_apply, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ => (hpos x).le), hsum, ENNReal.ofReal_one]

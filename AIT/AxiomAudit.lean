@@ -311,6 +311,21 @@ set_option linter.style.longLine false in
 #print axioms PrefixMachine.KB_pair_le
 
 set_option linter.style.longLine false in
+/-- info: 'PrefixMachine.exists_seqMachine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms PrefixMachine.exists_seqMachine
+
+set_option linter.style.longLine false in
+/-- info: 'PrefixMachine.KB_chain_index_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms PrefixMachine.KB_chain_index_le
+
+set_option linter.style.longLine false in
+/-- info: 'PrefixMachine.KB_le_size_add_KB_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms PrefixMachine.KB_le_size_add_KB_size
+
+set_option linter.style.longLine false in
 /-- info: 'PrefixMachine.prefixFree_eliasDecoder_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms PrefixMachine.prefixFree_eliasDecoder_dom

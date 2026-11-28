@@ -276,10 +276,10 @@ theorem haltingProb_prefix_incompressible_of {a : ℕ → ℕ} {r : ℕ → List
     apply Part.eq_some_iff.mpr
     apply Nat.mem_rfind.mpr
     refine ⟨?_, ?_⟩
-    · show true ∈ (Part.some (decide (x₀ ∉ r t₀)) : Part Bool)
+    · change true ∈ (Part.some (decide (x₀ ∉ r t₀)) : Part Bool)
       simp [hx0def, Nat.find_spec hex_x]
     · intro m' hm'
-      show false ∈ (Part.some (decide (m' ∉ r t₀)) : Part Bool)
+      change false ∈ (Part.some (decide (m' ∉ r t₀)) : Part Bool)
       have := Nat.find_min hex_x hm'
       simp [this]
   have hmem : x₀ ∈ searchValue a r (Nat.pair n m) := by rw [hsv_eq]; exact Part.mem_some _

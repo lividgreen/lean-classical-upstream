@@ -17,6 +17,9 @@ at each use. This module states those six, once.
 * `eval_left'`, `eval_right'` — the two projections are the halves of `Nat.unpair`.
 * `eval_pair_bind` — pairing in `bind`/`map` form. Upstream's clause is written with `<*>`, which
   does not meet a `bind`-shaped goal.
+* `eval_rfind'_unfold` — unbounded search as a one-probe recurrence: upstream states the `rfind'`
+  clause through `Nat.rfind` over an offset, and this turns it into probing once and, if the probe
+  is non-zero, searching again from the next offset.
 
 It also holds the output-from-nothing convention shared by the complexity measures built on codes:
 `KolmogorovComplexity.Computes` (a code computes `x` when it outputs `x` on input `0`),
@@ -67,6 +70,89 @@ theorem eval_pair_bind (cf cg : Code) (n : ℕ) :
     eval (pair cf cg) n = (eval cf n).bind fun u => (eval cg n).map (Nat.pair u) := by
   ext x
   simp [eval, Seq.seq]
+
+
+/-! ## Unbounded search, as a one-probe recurrence -/
+
+/-- A search probe reports `true` exactly when the probed code returns `0`. -/
+private theorem probe_true {o : Part ℕ} : (true ∈ (fun x => decide (x = 0)) <$> o) ↔ 0 ∈ o := by
+  rw [Part.map_eq_map, Part.mem_map_iff]
+  constructor
+  · rintro ⟨z, hz, hz0⟩
+    have : z = 0 := by simpa using hz0
+    exact this ▸ hz
+  · intro h
+    exact ⟨0, h, by simp⟩
+
+/-- A search probe reports `false` exactly when the probed code returns something non-zero. -/
+private theorem probe_false {o : Part ℕ} :
+    (false ∈ (fun x => decide (x = 0)) <$> o) ↔ ∃ z ∈ o, z ≠ 0 := by
+  rw [Part.map_eq_map, Part.mem_map_iff]
+  constructor
+  · rintro ⟨z, hz, hz0⟩
+    exact ⟨z, hz, by simpa using hz0⟩
+  · rintro ⟨z, hz, hz0⟩
+    exact ⟨z, hz, by simpa using hz0⟩
+
+/-- **The `rfind'` recurrence.** Mathlib defines `eval (rfind' cf)` through `Nat.rfind` over an
+offset; this form probes once and either answers or moves the offset up by one. The two agree:
+searching from `m` is probing at `m` and, if the probe is non-zero, searching from `m + 1`. -/
+theorem eval_rfind'_unfold (cf : Code) (a m : ℕ) :
+    eval (Code.rfind' cf) (Nat.pair a m) =
+      (eval cf (Nat.pair a m)).bind fun v =>
+        if v = 0 then Part.some m else eval (Code.rfind' cf) (Nat.pair a (m + 1)) := by
+  have hev : ∀ b : ℕ, eval (Code.rfind' cf) (Nat.pair a b) =
+      (Nat.rfind fun n =>
+        (fun x => decide (x = 0)) <$> eval cf (Nat.pair a (n + b))).map (· + b) := by
+    intro b
+    simp only [eval, Nat.unpaired, Nat.unpair_pair]
+  apply Part.ext
+  intro x
+  rw [hev m, Part.mem_map_iff, Part.mem_bind_iff]
+  constructor
+  · rintro ⟨n, hn, rfl⟩
+    obtain ⟨hspec, hmin⟩ := Nat.mem_rfind.mp hn
+    rw [probe_true] at hspec
+    cases n with
+    | zero => exact ⟨0, by simpa using hspec, by simp⟩
+    | succ n' =>
+        obtain ⟨w, hw, hwne⟩ := probe_false.1 (hmin (Nat.succ_pos n'))
+        refine ⟨w, by simpa using hw, ?_⟩
+        rw [ite_eq_right hwne, hev (m + 1), Part.mem_map_iff]
+        refine ⟨n', ?_, by omega⟩
+        apply Nat.mem_rfind.mpr
+        refine ⟨probe_true.2 ?_, ?_⟩
+        · rw [show n' + (m + 1) = n' + 1 + m from by omega]
+          exact hspec
+        · intro i hi
+          refine probe_false.2 ?_
+          obtain ⟨z, hz, hzne⟩ := probe_false.1 (hmin (by omega : i + 1 < n' + 1))
+          exact ⟨z, by rw [show i + (m + 1) = i + 1 + m from by omega]; exact hz, hzne⟩
+  · rintro ⟨v, hv, hx⟩
+    by_cases hv0 : v = 0
+    · subst hv0
+      rw [ite_eq_left rfl, Part.mem_some_iff] at hx
+      subst hx
+      refine ⟨0, ?_, by omega⟩
+      apply Nat.mem_rfind.mpr
+      refine ⟨probe_true.2 (by simpa using hv), ?_⟩
+      intro i hi
+      exact absurd hi (Nat.not_lt_zero i)
+    · rw [ite_eq_right hv0, hev (m + 1), Part.mem_map_iff] at hx
+      obtain ⟨n', hn', rfl⟩ := hx
+      obtain ⟨hspec, hmin⟩ := Nat.mem_rfind.mp hn'
+      refine ⟨n' + 1, ?_, by omega⟩
+      apply Nat.mem_rfind.mpr
+      refine ⟨probe_true.2 ?_, ?_⟩
+      · rw [show n' + 1 + m = n' + (m + 1) from by omega]
+        exact probe_true.1 hspec
+      · intro i hi
+        refine probe_false.2 ?_
+        cases i with
+        | zero => exact ⟨v, by simpa using hv, hv0⟩
+        | succ i' =>
+            obtain ⟨z, hz, hzne⟩ := probe_false.1 (hmin (by omega : i' < n'))
+            exact ⟨z, by rw [show i' + 1 + m = i' + (m + 1) from by omega]; exact hz, hzne⟩
 
 end CodeEvalLaws
 

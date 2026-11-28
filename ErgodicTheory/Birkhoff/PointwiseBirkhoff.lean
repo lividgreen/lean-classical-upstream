@@ -240,8 +240,7 @@ lemma divergentSet_mem_invalg
     {f : α → α} (hf : Measurable f)
     {φ : α → ℝ} (hφ : Measurable φ) :
     MeasurableSet[invariants f] (divergentSet f φ) :=
-  /- should be `Set.ext divergentSet_invariant` but it is VERY slow -/
-  ⟨divergentSet_measurable hf hφ, funext (fun _ ↦ propext divergentSet_invariant)⟩
+  ⟨divergentSet_measurable hf hφ, Set.ext (fun _ ↦ divergentSet_invariant)⟩
 
 omit msα in
 lemma birkhoffMax_tendsto_top_mem_divergentSet {f : α → α} {φ : α → ℝ} {x : α}
@@ -378,7 +377,7 @@ lemma int_in_divergentSet_nonneg (hf : MeasurePreserving f μ μ)
 /- these seem to be missing? -/
 lemma nullMeasurableSpace_le {μ : Measure α} :
     msα ≤ NullMeasurableSpace.instMeasurableSpace (α := α) (μ := μ) :=
-  fun s hs ↦ ⟨s, hs, ae_eq_refl s⟩
+  fun s hs ↦ ⟨s, hs, Filter.EventuallyEqSet.refl _ _⟩
 
 variable [hμ : IsProbabilityMeasure μ]
 

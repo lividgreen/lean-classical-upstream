@@ -77,7 +77,7 @@ def state {n : ℕ} (h : List ((Fin n → Bool) × Bool)) : Rows n :=
 
 /-- **The elimination learner.** After the history `h` it predicts at `a` with the rows
 `state h`. -/
-def learner (n : ℕ) : OnlineLearner (Fin n → Bool) :=
+def learner (n : ℕ) : OnlineLearner (Fin n → Bool) Bool :=
   fun h a => pred (state h) a
 
 /-! ### Halving -/

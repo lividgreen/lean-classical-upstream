@@ -327,6 +327,50 @@ theorem card_bitLists (L : ℕ) : (bitLists L).card ≤ 2 ^ (L + 1) - 1 := by
       have hpos : 1 ≤ 2 ^ (L + 1) := Nat.one_le_two_pow
       omega
 
+/-- `bitLists L` is exactly the set of bit-strings of length at most `L`. -/
+theorem mem_bitLists_iff {L : ℕ} {l : List Bool} : l ∈ bitLists L ↔ l.length ≤ L := by
+  refine ⟨?_, mem_bitLists⟩
+  induction L generalizing l with
+  | zero =>
+      intro h
+      simp only [bitLists, Finset.mem_singleton] at h
+      simp [h]
+  | succ L ih =>
+      intro h
+      simp only [bitLists, Finset.mem_insert, Finset.mem_union, Finset.mem_image] at h
+      rcases h with rfl | ⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩
+      · simp
+      · have := ih ht
+        simp only [List.length_cons]
+        omega
+      · have := ih ht
+        simp only [List.length_cons]
+        omega
+
+/-- There are exactly `2 ^ (L + 1) - 1` bit-strings of length at most `L`: one empty string, plus
+two disjoint copies of the previous level. -/
+theorem card_bitLists_eq (L : ℕ) : (bitLists L).card = 2 ^ (L + 1) - 1 := by
+  induction L with
+  | zero => simp [bitLists]
+  | succ L ih =>
+      have hdisj : Disjoint ((bitLists L).image (List.cons true))
+          ((bitLists L).image (List.cons false)) := by
+        rw [Finset.disjoint_left]
+        intro x hx hx'
+        simp only [Finset.mem_image] at hx hx'
+        obtain ⟨t, _, rfl⟩ := hx
+        obtain ⟨u, _, h⟩ := hx'
+        simp at h
+      have hnil : ([] : List Bool) ∉
+          ((bitLists L).image (List.cons true)) ∪ ((bitLists L).image (List.cons false)) := by
+        simp
+      have hp : 2 ^ (L + 1 + 1) = 2 * 2 ^ (L + 1) := by ring
+      have hpos : 1 ≤ 2 ^ (L + 1) := Nat.one_le_two_pow
+      rw [bitLists, Finset.card_insert_of_notMem hnil, Finset.card_union_of_disjoint hdisj,
+        Finset.card_image_of_injective _ (List.cons_injective),
+        Finset.card_image_of_injective _ (List.cons_injective), ih]
+      omega
+
 /-- A shortest program for `x` (`exists_min_E` makes the choice possible). -/
 noncomputable def minCode (x : ℕ) : Code := (exists_min_E x).choose
 

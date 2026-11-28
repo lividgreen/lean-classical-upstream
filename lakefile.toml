@@ -1,5 +1,5 @@
 name = "classical_upstream"
-version = "0.5.0"
+version = "0.6.0"
 keywords = ["math", "algorithmic-information-theory", "learning-theory", "ergodic-theory", "realizability"]
 
 [leanOptions]
@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Foundation"
 git = "https://github.com/FormalizedFormalLogic/Foundation"
-rev = "fbcfee52cb4a892087fa978366282a9ebd844f29"
+rev = "d2404ceff4a553e2650a734dc74799bdae31e54e"
 
 [[require]]
 name = "cslib-frontier"
 git = "https://github.com/cslib-community/cslib-frontier"
-rev = "13929006ffbd7ee8f4bb368a5bfa72638d53101d"
+rev = "45a1cc36f6f40d5798ae29e184b509c337932471"
 
 # Last on purpose: a shared package takes its revision from the last require that pins it, and
 # `cslib-frontier` and the `cslib` it pins sit on a newer Lean than Mathlib's here.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # In every library below the glob includes the root itself (`<Root>.*` matches the root and its
 # submodules, `<Root>.+` would exclude the root): Lake only counts a root that some glob matches,

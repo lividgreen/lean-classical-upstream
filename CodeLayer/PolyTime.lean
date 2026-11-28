@@ -2,7 +2,6 @@ module
 
 public import CodeLayer.Code.SizeArith
 public import CodeLayer.TimeCost
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Data.Nat.Size
 public import Mathlib.Tactic.Positivity
 
@@ -21,9 +20,9 @@ The public surface is the predicates `PolyBounded` (a function polynomial in the
 `PolyTime` (an `rfind'`-free code with polynomial step count and output bit-length) and their
 domain-relative forms `PolyBoundedOn` and `PolyTimeOn`, the `PolyBounded` algebra (`add`, `mul`,
 `pow`, `mono`, `comp_le`, `comp_size_le`), and the `PolyTime` closure results `polyTime_pair`,
-`polyTime_comp`, `polyTime_prec`, `polyTime_loop` with a worked example. It also holds the
-blocker `unpair_snd_not_polyBounded`, with its consequence `not_polyBounded_id`, and the constant
-codes `constCode`.
+`polyTime_comp`, `polyTime_prec`, `polyTime_loop` with a worked example. The blocker
+`unpair_snd_not_polyBounded` and its consequence `not_polyBounded_id`, which need the asymptotics
+of the exponential, are in the module `PolyGrowth`.
 
 ## HONEST FRAMING — unit cost, measured against input BIT-LENGTH
 `tc` is a UNIT-cost model: each AST primitive costs `1` regardless of operand magnitude. So
@@ -47,13 +46,6 @@ namespace TimeCost
 open Nat.Partrec (Code)
 open Nat.Partrec.Code
 open CodeSizeArith
-
-/-! ## `val` of the base codes (for the base `PolyTime` witnesses) -/
-
-theorem val_zero (n : ℕ) : val zero n = 0 := rfl
-theorem val_succ (n : ℕ) : val succ n = n + 1 := rfl
-theorem val_left (n : ℕ) : val left n = n.unpair.1 := rfl
-theorem val_right (n : ℕ) : val right n = n.unpair.2 := rfl
 
 /-! ## The `Nat.size` fact the output-size bounds need beyond `CodeLayer.Code.SizeArith` -/
 
@@ -171,8 +163,9 @@ def PolyTime (f : ℕ → ℕ) : Prop :=
 /-! ## `PolyBoundedOn`/`PolyTimeOn` — the domain-relative variants
 
 `PolyBounded`/`PolyTime` state their bound over ALL of `ℕ`; a caller whose bound only holds on a
-well-formed domain (a raw slot of a packed input is exponential off it — see `PolyTime`'s own
-`unpair_snd_not_polyBounded` blocker below) needs the relativized notion instead. Consumed by
+well-formed domain (a raw slot of a packed input is exponential off it — see the
+`unpair_snd_not_polyBounded` blocker in the module `PolyGrowth`) needs the relativized notion
+instead. Consumed by
 `Learning/DecisionListSolver.lean` (`PurityWF`, `FindLitWF`, `SolveWF`) and
 `Learning/ConjunctionSolver.lean` (`ConjWF`), which import this file already for
 `PolyTime`/`PolyBounded`. -/
@@ -188,6 +181,61 @@ cheap to run and still emit something exponentially wide. -/
 def PolyTimeOn (D : ℕ → Prop) (f : ℕ → ℕ) : Prop :=
   ∃ c : Code, RfindFree c ∧ (∀ n, D n → val c n = f n) ∧
     PolyBoundedOn D (tc c) ∧ PolyBoundedOn D (fun n => Nat.size (f n))
+
+/-- Normal form on a domain: the additive `+ C` is absorbed into the multiplicative term. -/
+private theorem PolyBoundedOn.exists_mul {D : ℕ → Prop} {t : ℕ → ℕ} (h : PolyBoundedOn D t) :
+    ∃ C k, ∀ n, D n → t n ≤ C * (Nat.size n + 1) ^ k := by
+  obtain ⟨C, k, hC⟩ := h
+  refine ⟨2 * C, k, fun n hn => ?_⟩
+  have hp : 1 ≤ (Nat.size n + 1) ^ k := Nat.one_le_pow _ _ (Nat.succ_pos _)
+  have hCle : C ≤ C * (Nat.size n + 1) ^ k := Nat.le_mul_of_pos_right C (by omega)
+  calc t n ≤ C * (Nat.size n + 1) ^ k + C := hC n hn
+    _ ≤ C * (Nat.size n + 1) ^ k + C * (Nat.size n + 1) ^ k := by omega
+    _ = 2 * C * (Nat.size n + 1) ^ k := by ring
+
+/-- Rebuild `PolyBoundedOn` from the multiplicative normal form. -/
+private theorem PolyBoundedOn.of_mul {D : ℕ → Prop} {t : ℕ → ℕ} {C k : ℕ}
+    (h : ∀ n, D n → t n ≤ C * (Nat.size n + 1) ^ k) : PolyBoundedOn D t :=
+  ⟨C, k, fun n hn => le_trans (h n hn) (Nat.le_add_right _ _)⟩
+
+/-- Domination on a domain: a function that is pointwise at most a poly-bounded one on a smaller
+domain is poly-bounded there. -/
+theorem PolyBoundedOn.mono {D D' : ℕ → Prop} {s t : ℕ → ℕ} (hD : ∀ n, D' n → D n)
+    (hst : ∀ n, D' n → s n ≤ t n) (ht : PolyBoundedOn D t) : PolyBoundedOn D' s := by
+  obtain ⟨C, k, hC⟩ := ht
+  exact ⟨C, k, fun n hn => le_trans (hst n hn) (hC n (hD n hn))⟩
+
+theorem PolyBoundedOn.add {D : ℕ → Prop} {s t : ℕ → ℕ} (hs : PolyBoundedOn D s)
+    (ht : PolyBoundedOn D t) : PolyBoundedOn D (fun n => s n + t n) := by
+  obtain ⟨C1, k1, h1⟩ := hs.exists_mul
+  obtain ⟨C2, k2, h2⟩ := ht.exists_mul
+  refine PolyBoundedOn.of_mul (C := C1 + C2) (k := max k1 k2) (fun n hn => ?_)
+  have hb : 1 ≤ Nat.size n + 1 := Nat.succ_le_succ (Nat.zero_le _)
+  have e1 : (Nat.size n + 1) ^ k1 ≤ (Nat.size n + 1) ^ max k1 k2 :=
+    Nat.pow_le_pow_right hb (le_max_left _ _)
+  have e2 : (Nat.size n + 1) ^ k2 ≤ (Nat.size n + 1) ^ max k1 k2 :=
+    Nat.pow_le_pow_right hb (le_max_right _ _)
+  calc s n + t n ≤ C1 * (Nat.size n + 1) ^ k1 + C2 * (Nat.size n + 1) ^ k2 :=
+        Nat.add_le_add (h1 n hn) (h2 n hn)
+    _ ≤ C1 * (Nat.size n + 1) ^ max k1 k2 + C2 * (Nat.size n + 1) ^ max k1 k2 := by
+        gcongr
+    _ = (C1 + C2) * (Nat.size n + 1) ^ max k1 k2 := by ring
+
+theorem PolyBoundedOn.mul {D : ℕ → Prop} {s t : ℕ → ℕ} (hs : PolyBoundedOn D s)
+    (ht : PolyBoundedOn D t) : PolyBoundedOn D (fun n => s n * t n) := by
+  obtain ⟨C1, k1, h1⟩ := hs.exists_mul
+  obtain ⟨C2, k2, h2⟩ := ht.exists_mul
+  refine PolyBoundedOn.of_mul (C := C1 * C2) (k := k1 + k2) (fun n hn => ?_)
+  calc s n * t n ≤ (C1 * (Nat.size n + 1) ^ k1) * (C2 * (Nat.size n + 1) ^ k2) :=
+        Nat.mul_le_mul (h1 n hn) (h2 n hn)
+    _ = (C1 * C2) * (Nat.size n + 1) ^ (k1 + k2) := by rw [pow_add]; ring
+
+theorem PolyBoundedOn.pow {D : ℕ → Prop} {t : ℕ → ℕ} (h : PolyBoundedOn D t) (j : ℕ) :
+    PolyBoundedOn D (fun n => t n ^ j) := by
+  obtain ⟨C, k, hC⟩ := h.exists_mul
+  refine PolyBoundedOn.of_mul (C := C ^ j) (k := k * j) (fun n hn => ?_)
+  calc t n ^ j ≤ (C * (Nat.size n + 1) ^ k) ^ j := Nat.pow_le_pow_left (hC n hn) j
+    _ = C ^ j * (Nat.size n + 1) ^ (k * j) := by rw [mul_pow, ← pow_mul]
 
 /-- A polynomially bounded function is polynomially bounded on every domain. -/
 theorem PolyBounded.polyBoundedOn {t : ℕ → ℕ} (D : ℕ → Prop) (h : PolyBounded t) :
@@ -267,24 +315,7 @@ theorem polyTime_comp {f g : ℕ → ℕ} (hf : PolyTime f) (hg : PolyTime g) :
     exact PolyBounded.mono (fun n => hCf (g n))
       ((PolyBounded.const Cf).mul ((hsg.add (PolyBounded.const 1)).pow kf))
 
-/-! ## `prec` closure — bounded recursion (the loop cost lemma)
-
-The exact per-iteration cost refinement of `tc_prec_le`: only the ACTUAL iteration inputs need the
-per-step bound `B` (not all of `ℕ`), so a per-step cost that grows with the accumulator is fine as
-long as it stays `≤ B` on the states the loop visits. -/
-theorem tc_prec_le' {cf cg : Code} {a B : ℕ} :
-    ∀ n, (∀ i, i < n →
-        tc cg (Nat.pair a (Nat.pair i (val (prec cf cg) (Nat.pair a i)))) ≤ B) →
-      tc (prec cf cg) (Nat.pair a n) ≤ tc cf a + (B + 1) * n + 1 := by
-  intro n
-  induction n with
-  | zero => intro _; rw [tc_prec_zero]; omega
-  | succ m ih =>
-      intro hcg
-      rw [tc_prec_succ, Nat.mul_succ]
-      have hstep := hcg m (Nat.lt_succ_self m)
-      have hih := ih (fun i hi => hcg i (Nat.lt_succ_of_lt hi))
-      omega
+/-! ## `prec` closure — bounded recursion (the loop cost lemma) -/
 
 /-- **Bounded-recursion closure.** `prec cf cg` (as a function of its packed input `N = ⟨a, m⟩`) is
 `PolyTime` provided the explicit premises hold:
@@ -327,75 +358,11 @@ theorem polyTime_prec {cf cg : Code} (hcf : RfindFree cf) (hcg : RfindFree cg)
 `polyTime_prec` concludes `PolyTime` for the raw `prec cf cg` over ALL packed inputs `N`, but its
 premise `hiter : PolyBounded (fun N => N.unpair.2)` is FALSE: a raw second-projection slot is
 exponential in the input bit-length `Nat.size N` (the family `N = ⟨0, 2^j⟩` has `size N ≤ 2j+4` yet
-`N.unpair.2 = 2^j`). So as stated the lemma is essentially inapplicable — the raw `prec` over all
-inputs genuinely is not `PolyTime`. `polyTime_prec` stays as a low-level building block; the usable
-loop closure is `polyTime_loop` (Part 2), where the iteration COUNT is a poly-bit function of the
-actual input, not a raw slot. -/
-
-open Asymptotics Filter in
-/-- Exponential beats every fixed polynomial: for all `C k`, some `j` has `C·(2j+5)^k + C < 2^j`.
-The elementary fact behind the blocker (a raw `unpair` slot is exponential in the input bit-length).
-Proved by the `=o`-of-itself route (mirrors `ParityCounterexample.dSQ_not_polyBounded`). -/
-theorem exists_two_pow_gt_poly (C k : ℕ) : ∃ j, C * (2 * j + 5) ^ k + C < 2 ^ j := by
-  by_contra hcon
-  simp only [not_exists, not_lt] at hcon
-  -- `hcon : ∀ j, 2 ^ j ≤ C * (2 * j + 5) ^ k + C`
-  have hnat : ∀ j : ℕ, 1 ≤ j → C * (2 * j + 5) ^ k + C ≤ C * (7 ^ k + 1) * j ^ k := by
-    intro j hj
-    have h1 : (2 * j + 5) ^ k ≤ 7 ^ k * j ^ k := by
-      calc (2 * j + 5) ^ k ≤ (7 * j) ^ k := Nat.pow_le_pow_left (by omega) k
-        _ = 7 ^ k * j ^ k := by rw [mul_pow]
-    have h2 : 1 ≤ j ^ k := Nat.one_le_pow _ _ (by omega)
-    calc C * (2 * j + 5) ^ k + C
-        ≤ C * (7 ^ k * j ^ k) + C * j ^ k :=
-          Nat.add_le_add (Nat.mul_le_mul (le_refl C) h1) (Nat.le_mul_of_pos_right C (by omega))
-      _ = C * (7 ^ k + 1) * j ^ k := by ring
-  have hbig : (fun j : ℕ => (2 : ℝ) ^ j) =O[atTop] (fun j : ℕ => (j : ℝ) ^ k) := by
-    rw [isBigO_iff]
-    refine ⟨((C * (7 ^ k + 1) : ℕ) : ℝ), ?_⟩
-    filter_upwards [eventually_ge_atTop 1] with j hj
-    have hcast : (2 : ℝ) ^ j ≤ ((C * (7 ^ k + 1) : ℕ) : ℝ) * (j : ℝ) ^ k := by
-      have hchain := le_trans (hcon j) (hnat j hj)
-      calc (2 : ℝ) ^ j = ((2 ^ j : ℕ) : ℝ) := by push_cast; ring
-        _ ≤ ((C * (7 ^ k + 1) * j ^ k : ℕ) : ℝ) := by exact_mod_cast hchain
-        _ = ((C * (7 ^ k + 1) : ℕ) : ℝ) * (j : ℝ) ^ k := by push_cast; ring
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    exact hcast
-  have hlit : (fun j : ℕ => (j : ℝ) ^ k) =o[atTop] (fun j : ℕ => (2 : ℝ) ^ j) :=
-    isLittleO_pow_const_const_pow_of_one_lt k (by norm_num : (1 : ℝ) < 2)
-  have hself : (fun j : ℕ => (2 : ℝ) ^ j) =o[atTop] (fun j : ℕ => (2 : ℝ) ^ j) :=
-    hbig.trans_isLittleO hlit
-  have hhalf := hself.bound (by norm_num : (0 : ℝ) < 1 / 2)
-  obtain ⟨j, hj⟩ := hhalf.exists
-  have hpos : (0 : ℝ) < 2 ^ j := by positivity
-  rw [Real.norm_of_nonneg hpos.le] at hj
-  linarith
-
-/-- **The blocker.** A raw second-projection slot is NOT poly-bounded in the input bit-length, so
-the `hiter` premise of `polyTime_prec` cannot be discharged for a genuine loop. Witness family:
-`N = Nat.pair 0 (2^j)` has `Nat.size N + 1 ≤ 2j+5` (pairing is linear in the parts' bit-lengths,
-`size_pair_le`) yet `N.unpair.2 = 2^j`, and `2^j` outgrows every polynomial in `2j+5`
-(`exists_two_pow_gt_poly`). -/
-theorem unpair_snd_not_polyBounded : ¬ PolyBounded (fun N => N.unpair.2) := by
-  rintro ⟨C, k, h⟩
-  obtain ⟨j, hj⟩ := exists_two_pow_gt_poly C k
-  have hN := h (Nat.pair 0 (2 ^ j))
-  simp only [Nat.unpair_pair] at hN
-  -- `hN : 2 ^ j ≤ C * (Nat.size (Nat.pair 0 (2^j)) + 1) ^ k + C`
-  have hsize : Nat.size (Nat.pair 0 (2 ^ j)) + 1 ≤ 2 * j + 5 := by
-    have h1 := size_pair_le 0 (2 ^ j)
-    have h2 : Nat.size (2 ^ j) ≤ j + 1 :=
-      Nat.size_le.mpr (Nat.pow_lt_pow_right (by norm_num) (Nat.lt_succ_self j))
-    rw [Nat.size_zero] at h1
-    omega
-  have hmono : C * (Nat.size (Nat.pair 0 (2 ^ j)) + 1) ^ k + C ≤ C * (2 * j + 5) ^ k + C := by
-    gcongr
-  omega
-
-/-- The identity is not poly-bounded: a value is exponential in its own bit-length, which
-`unpair_snd_not_polyBounded` makes precise (the second projection is dominated by the identity). -/
-theorem not_polyBounded_id : ¬ PolyBounded (fun n : ℕ => n) := fun h =>
-  unpair_snd_not_polyBounded (PolyBounded.mono (fun N => Nat.unpair_right_le N) h)
+`N.unpair.2 = 2^j`; this is `unpair_snd_not_polyBounded`, in the module `PolyGrowth`). So as
+stated the lemma is essentially inapplicable — the raw `prec` over all inputs genuinely is not
+`PolyTime`. `polyTime_prec` stays as a low-level building block; the usable loop closure is
+`polyTime_loop` (Part 2), where the iteration COUNT is a poly-bit function of the actual input, not
+a raw slot. -/
 
 /-! ## Part 2 — the repair: `polyTime_loop`, the usable bounded-recursion closure
 
@@ -413,32 +380,6 @@ theorem polyTime_id : PolyTime (fun n => n) :=
     fun n => by rw [val_pair, val_left, val_right, Nat.pair_unpair],
     PolyBounded.mono (fun n => le_of_eq (by rw [tc_pair, tc_left, tc_right])) (PolyBounded.const 3),
     PolyBounded.size⟩
-
-/-- The `c`-fold successor tower `succ ∘ ⋯ ∘ succ ∘ zero` computing the constant `c`. -/
-def constCode : ℕ → Code
-  | 0 => zero
-  | (c + 1) => comp succ (constCode c)
-
-/-- `constCode c` is Mathlib's unary constant tower `Code.const c`. -/
-theorem constCode_eq_const (c : ℕ) : constCode c = Code.const c := by
-  induction c with
-  | zero => rfl
-  | succ d ih => simp only [constCode, Code.const, ih]
-
-theorem val_constCode (c n : ℕ) : val (constCode c) n = c := by
-  induction c with
-  | zero => rfl
-  | succ d ih => simp only [constCode, val_comp, val_succ, ih]
-
-theorem rfindFree_constCode (c : ℕ) : RfindFree (constCode c) := by
-  induction c with
-  | zero => trivial
-  | succ d ih => exact ⟨trivial, ih⟩
-
-theorem tc_constCode_le (c n : ℕ) : tc (constCode c) n ≤ 2 * c + 1 := by
-  induction c with
-  | zero => simp [constCode]
-  | succ d ih => simp only [constCode, tc_comp, tc_succ]; omega
 
 /-- Every constant function `n ↦ c` is `PolyTime` (native cost `2c+1`, output bit-length
 `size c`). -/

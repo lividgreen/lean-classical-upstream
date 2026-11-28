@@ -15,7 +15,8 @@ conjunction case (Valiant 1984) a second.
 Builds on `Learning/DecisionListData.lean` (the shared instance/example encoding: `readK`/`readM`,
 `peel`/`cPeel`, `headL`/`tailL`, `WF`/`WFBits`, `encodeList`, `lblOf`/`fvOf`/`featOf`),
 `CodeLayer/PolyTime.lean` (`PolyBoundedOn`, `PolyTimeOn`, reached via `DecisionListData`'s own
-import), and `CodeLayer/Code/BitGates.lean` (the bit-logic gates `cAnd`/`cOr`/`cNot`/`cEqBit`).
+import), and `CodeLayer/Code/BitGates.lean` (the bit-logic gates `cAnd`/`cOr`/`cNot`/`cEqBit`,
+and the semantic bit functions `bAnd`/`bOr`/`bNot` the solver's statements use).
 Deliberately does NOT import `Learning/DecisionListSolver.lean`: a conjunction is not a decision
 list, and the elimination algorithm below needs none of the greedy solver's machinery.
 
@@ -122,25 +123,6 @@ the literal space the solver searches. This is what the decider below decides. -
 def ExistsConsistentConj (inst : ℕ) (exs : List ℕ) : Prop :=
   ∃ lits : List ℕ, (∀ r ∈ lits, litJ r < readK inst) ∧ ConsistentConj lits exs
 
-/-! ## Local semantic bit-ops (mirror the gate `val` laws, cf. `DecisionList`'s own local mirrors)
--/
-
-/-- `¬` on a bit — mirrors `val_cNot`. -/
-def bitNot (n : ℕ) : ℕ := if n = 0 then 1 else 0
-/-- `∧` on bits — mirrors `val_cAnd`. -/
-def bitAnd (a b : ℕ) : ℕ := if a = 0 then 0 else (if b = 0 then 0 else 1)
-/-- `∨` on bits — mirrors `val_cOr`. -/
-def bitOr (a b : ℕ) : ℕ := if a = 0 then (if b = 0 then 0 else 1) else 1
-
-theorem val_cNot' (n : ℕ) : val cNot n = bitNot n := val_cNot n
-theorem val_cAnd' (a b : ℕ) : val cAnd (Nat.pair a b) = bitAnd a b := val_cAnd a b
-theorem val_cOr' (a b : ℕ) : val cOr (Nat.pair a b) = bitOr a b := val_cOr a b
-
-theorem bitNot_le_one (n : ℕ) : bitNot n ≤ 1 := by unfold bitNot; split <;> simp
-theorem bitAnd_le_one (a b : ℕ) : bitAnd a b ≤ 1 := by
-    unfold bitAnd; split <;> [simp; split <;> simp]
-theorem bitOr_le_one (a b : ℕ) : bitOr a b ≤ 1 := by unfold bitOr; split <;> [split <;> simp; simp]
-
 /-! ## Stage CJ-A — per-feature literal survival, an `m`-round AND-fold over the examples
 
 `aliveVal0 inst j` / `aliveVal1 inst j` are `1` iff no labelled-`1` example of `inst` violates
@@ -167,10 +149,10 @@ peel the suffix one cell. -/
 def aliveStepFn (j acc : ℕ) : ℕ :=
   Nat.pair (tailL (exSufA acc))
     (Nat.pair
-      (bitAnd (a0A acc)
-        (bitOr (bitNot (lblOf (headL (exSufA acc)))) (bitNot (featOf (headL (exSufA acc)) j))))
-      (bitAnd (a1A acc)
-        (bitOr (bitNot (lblOf (headL (exSufA acc)))) (featOf (headL (exSufA acc)) j))))
+      (bAnd (a0A acc)
+        (bOr (bNot (lblOf (headL (exSufA acc)))) (bNot (featOf (headL (exSufA acc)) j))))
+      (bAnd (a1A acc)
+        (bOr (bNot (lblOf (headL (exSufA acc)))) (featOf (headL (exSufA acc)) j))))
 
 /-! ### The `Code` realisation of stage CJ-A -/
 
@@ -270,9 +252,9 @@ private theorem val_cCurFeatA (a i acc : ℕ) :
 
 private theorem val_cAliveStep (a i acc : ℕ) :
     val cAliveStep (Nat.pair a (Nat.pair i acc)) = aliveStepFn (jA a) acc := by
-  simp only [cAliveStep, cA0'A, cA1'A, cSafe0A, cSafe1A, val_pair, val_comp, val_cAnd', val_cOr',
-    val_cNot', val_cTailL, val_cA0A, val_cA1A, val_cExSufA, val_cCurLblA, val_cCurFeatA,
-    aliveStepFn]
+  simp only [cAliveStep, cA0'A, cA1'A, cSafe0A, cSafe1A, val_pair, val_comp,
+    val_cAnd_eq_bAnd, val_cOr_eq_bOr, val_cNot_eq_bNot, val_cTailL, val_cA0A, val_cA1A,
+    val_cExSufA, val_cCurLblA, val_cCurFeatA, aliveStepFn]
 
 private theorem val_cAliveLoop_raw (N t : ℕ) :
     val (prec cAliveInit cAliveStep) (Nat.pair N t)
@@ -335,41 +317,34 @@ private theorem val_aliveVal1 (inst j : ℕ) :
 
 /-! ### CJ-A correctness — the `List`-model fold characterisation -/
 
-private theorem bitAnd_ne_zero (a b : ℕ) : bitAnd a b ≠ 0 ↔ a ≠ 0 ∧ b ≠ 0 := by
-  unfold bitAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bitOr_ne_zero (a b : ℕ) : bitOr a b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by
-  unfold bitOr; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bitNot_ne_zero (n : ℕ) : bitNot n ≠ 0 ↔ n = 0 := by
-  unfold bitNot; by_cases h : n = 0 <;> simp [h]
-
 /-- **The AND-fold realises the list.** Running the semantic step over the encoded example list for
 `exs.length` iterations from seed `⟨a0,a1⟩` empties the suffix and AND-folds the per-example safety
 bit into each of `a0`/`a1` independently. -/
 private theorem aliveStepFn_iterate (j : ℕ) (exs : List ℕ) (a0 a1 : ℕ) :
     (aliveStepFn j)^[exs.length] (Nat.pair (encodeList exs) (Nat.pair a0 a1))
       = Nat.pair 0 (Nat.pair
-          (exs.foldl (fun z e => bitAnd z (bitOr (bitNot (lblOf e)) (bitNot (featOf e j)))) a0)
-          (exs.foldl (fun z e => bitAnd z (bitOr (bitNot (lblOf e)) (featOf e j))) a1)) := by
+          (exs.foldl (fun z e => bAnd z (bOr (bNot (lblOf e)) (bNot (featOf e j)))) a0)
+          (exs.foldl (fun z e => bAnd z (bOr (bNot (lblOf e)) (featOf e j))) a1)) := by
   induction exs generalizing a0 a1 with
   | nil => simp [encodeList]
   | cons e es ih =>
       rw [List.length_cons, Function.iterate_succ_apply]
       have hx : aliveStepFn j (Nat.pair (encodeList (e :: es)) (Nat.pair a0 a1))
           = Nat.pair (encodeList es)
-              (Nat.pair (bitAnd a0 (bitOr (bitNot (lblOf e)) (bitNot (featOf e j))))
-                        (bitAnd a1 (bitOr (bitNot (lblOf e)) (featOf e j)))) := by
+              (Nat.pair (bAnd a0 (bOr (bNot (lblOf e)) (bNot (featOf e j))))
+                        (bAnd a1 (bOr (bNot (lblOf e)) (featOf e j)))) := by
         simp only [aliveStepFn, exSufA, a0A, a1A, Nat.unpair_pair, headL_encode_cons,
           tailL_encode_cons]
       rw [hx, ih]
       simp only [List.foldl_cons]
 
-/-- A `bitAnd`-accumulating `foldl` is nonzero iff the seed is, and every element fires. -/
+/-- A `bAnd`-accumulating `foldl` is nonzero iff the seed is, and every element fires. -/
 private theorem and_fold_ne_zero_iff {α : Type*} (f : α → ℕ) (l : List α) (init : ℕ) :
-    (l.foldl (fun z x => bitAnd z (f x)) init) ≠ 0 ↔ init ≠ 0 ∧ ∀ x ∈ l, f x ≠ 0 := by
+    (l.foldl (fun z x => bAnd z (f x)) init) ≠ 0 ↔ init ≠ 0 ∧ ∀ x ∈ l, f x ≠ 0 := by
   induction l generalizing init with
   | nil => simp
   | cons x xs ih =>
-      rw [List.foldl_cons, ih, bitAnd_ne_zero]
+      rw [List.foldl_cons, ih, bAnd_ne_zero]
       simp only [List.mem_cons, forall_eq_or_imp]
       tauto
 
@@ -379,13 +354,13 @@ theorem aliveVal0_iff (inst j : ℕ) (exs : List ℕ)
     (hdeq : readData inst = encodeList exs) (hdlen : exs.length = readM inst) :
     aliveVal0 inst j ≠ 0 ↔ ∀ e ∈ exs, lblOf e = 0 ∨ featOf e j = 0 := by
   have hval : aliveVal0 inst j
-      = exs.foldl (fun z e => bitAnd z (bitOr (bitNot (lblOf e)) (bitNot (featOf e j)))) 1 := by
+      = exs.foldl (fun z e => bAnd z (bOr (bNot (lblOf e)) (bNot (featOf e j)))) 1 := by
     unfold aliveVal0 aliveAcc a0A
     simp only [instA, jA, Nat.unpair_pair, aliveInitAcc]
     rw [hdeq, ← hdlen, aliveStepFn_iterate]
     simp only [Nat.unpair_pair]
   rw [hval, and_fold_ne_zero_iff]
-  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bitOr_ne_zero, bitNot_ne_zero]
+  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bOr_ne_zero, bNot_ne_zero]
 
 /-- **`aliveVal1` characterisation.** Literal `⟨j,1⟩` survives iff no example of `exs` both carries
 label `1` and violates it (`featOf e j = 0`; stated as `≠ 0` rather than `= 1` to hold with no bit
@@ -394,13 +369,13 @@ theorem aliveVal1_iff (inst j : ℕ) (exs : List ℕ)
     (hdeq : readData inst = encodeList exs) (hdlen : exs.length = readM inst) :
     aliveVal1 inst j ≠ 0 ↔ ∀ e ∈ exs, lblOf e = 0 ∨ featOf e j ≠ 0 := by
   have hval : aliveVal1 inst j
-      = exs.foldl (fun z e => bitAnd z (bitOr (bitNot (lblOf e)) (featOf e j))) 1 := by
+      = exs.foldl (fun z e => bAnd z (bOr (bNot (lblOf e)) (featOf e j))) 1 := by
     unfold aliveVal1 aliveAcc a1A
     simp only [instA, jA, Nat.unpair_pair, aliveInitAcc]
     rw [hdeq, ← hdlen, aliveStepFn_iterate]
     simp only [Nat.unpair_pair]
   rw [hval, and_fold_ne_zero_iff]
-  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bitOr_ne_zero, bitNot_ne_zero]
+  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bOr_ne_zero, bNot_ne_zero]
 
 private theorem aliveVal0_le_one (inst j : ℕ) : aliveVal0 inst j ≤ 1 := by
   unfold aliveVal0 aliveAcc a0A
@@ -410,7 +385,7 @@ private theorem aliveVal0_le_one (inst j : ℕ) : aliveVal0 inst j ≤ 1 := by
   | succ k =>
       rw [Function.iterate_succ_apply']
       simp only [aliveStepFn, a0A, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 
 private theorem aliveVal1_le_one (inst j : ℕ) : aliveVal1 inst j ≤ 1 := by
   unfold aliveVal1 aliveAcc a1A
@@ -420,7 +395,7 @@ private theorem aliveVal1_le_one (inst j : ℕ) : aliveVal1 inst j ≤ 1 := by
   | succ k =>
       rw [Function.iterate_succ_apply']
       simp only [aliveStepFn, a1A, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 
 /-! ### CJ-A native cost
 
@@ -456,7 +431,7 @@ private theorem inv_a0A_le_one (j data : ℕ) : ∀ t, a0A ((aliveStepFn j)^[t] 
   | zero => simp [aliveInitAcc, a0A]
   | succ k =>
       rw [Function.iterate_succ_apply']; simp only [aliveStepFn, a0A, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 private theorem inv_a1A_le_one (j data : ℕ) : ∀ t, a1A ((aliveStepFn j)^[t] (aliveInitAcc data)) ≤
     1 := by
   intro t
@@ -464,7 +439,7 @@ private theorem inv_a1A_le_one (j data : ℕ) : ∀ t, a1A ((aliveStepFn j)^[t] 
   | zero => simp [aliveInitAcc, a1A]
   | succ k =>
       rw [Function.iterate_succ_apply']; simp only [aliveStepFn, a1A, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 
 /-- **Visited-state bit-ness.** At every visited example `i < readM inst`, the label and feature `j`
 are bits (`WFBits`). -/
@@ -518,9 +493,9 @@ private theorem tc_cSafe0A_le (a i acc : ℕ) (hlbl : lblOf (headL (exSufA acc))
   have hnl := tc_cNot_bit hlv
   have hnf := tc_cNot_le (val cCurFeatA (Nat.pair a (Nat.pair i acc)))
   have hnlv : val (comp cNot cCurLblA) (Nat.pair a (Nat.pair i acc)) ≤ 1 := by
-    rw [val_comp, val_cNot']; exact bitNot_le_one _
+    rw [val_comp, val_cNot_eq_bNot]; exact bNot_le_one _
   have hnfv : val (comp cNot cCurFeatA) (Nat.pair a (Nat.pair i acc)) ≤ 1 := by
-    rw [val_comp, val_cNot']; exact bitNot_le_one _
+    rw [val_comp, val_cNot_eq_bNot]; exact bNot_le_one _
   have hor := tc_cOr_bit hnlv hnfv
   simp only [cSafe0A, tc_comp, tc_pair, val_pair]
   omega
@@ -534,7 +509,7 @@ private theorem tc_cSafe1A_le (a i acc : ℕ) (hlbl : lblOf (headL (exSufA acc))
   have hfv : val cCurFeatA (Nat.pair a (Nat.pair i acc)) ≤ 1 := by rw [val_cCurFeatA]; exact hfeat
   have hnl := tc_cNot_bit hlv
   have hnlv : val (comp cNot cCurLblA) (Nat.pair a (Nat.pair i acc)) ≤ 1 := by
-    rw [val_comp, val_cNot']; exact bitNot_le_one _
+    rw [val_comp, val_cNot_eq_bNot]; exact bNot_le_one _
   have hor := tc_cOr_bit hnlv hfv
   simp only [cSafe1A, tc_comp, tc_pair, val_pair]
   omega
@@ -631,10 +606,10 @@ private def exB (M : ℕ) : ℕ := M.unpair.2
 
 /-- Is literal `⟨i,0⟩` or `⟨i,1⟩` (whichever of the two survives) violated by `e`? -/
 def violatedFn (inst e i : ℕ) : ℕ :=
-  bitOr (bitAnd (aliveVal0 inst i) (featOf e i)) (bitAnd (aliveVal1 inst i) (bitNot (featOf e i)))
+  bOr (bAnd (aliveVal0 inst i) (featOf e i)) (bAnd (aliveVal1 inst i) (bNot (featOf e i)))
 
 /-- The semantic step: OR this round's violation bit into the running accumulator. -/
-private def rejStepFn (a i acc : ℕ) : ℕ := bitOr acc (violatedFn (instB a) (exB a) i)
+private def rejStepFn (a i acc : ℕ) : ℕ := bOr acc (violatedFn (instB a) (exB a) i)
 
 /-! ### The `Code` realisation of stage CJ-B -/
 
@@ -707,8 +682,9 @@ private theorem val_cFeatB (a i acc : ℕ) :
   simp only [cFeatB, val_comp, val_pair, val_cHeadL, val_cPeel, val_cFvB, val_cIB, featOf]
 private theorem val_cRejStep (a i acc : ℕ) :
     val cRejStep (Nat.pair a (Nat.pair i acc)) = rejStepFn a i acc := by
-  simp only [cRejStep, cViolB, cViol0B, cViol1B, val_pair, val_comp, val_cOr', val_cAnd', val_cNot',
-    val_cAccB, val_cAlive0B, val_cAlive1B, val_cFeatB, rejStepFn, violatedFn]
+  simp only [cRejStep, cViolB, cViol0B, cViol1B, val_pair, val_comp, val_cOr_eq_bOr,
+    val_cAnd_eq_bAnd, val_cNot_eq_bNot, val_cAccB, val_cAlive0B, val_cAlive1B, val_cFeatB,
+    rejStepFn, violatedFn]
 
 /-- **CJ-B's accumulator**, characterised directly off `val (prec …)` — the round index is
 genuinely needed by the step, so this mirrors `DecisionList`'s own `svAcc`/`flAcc` rather than
@@ -761,7 +737,7 @@ private theorem rejAcc_ne_zero_iff (M : ℕ) :
   induction t with
   | zero => simp [rejAcc_zero]
   | succ k ih =>
-      rw [rejAcc_succ, rejStepFn, bitOr_ne_zero, ih]
+      rw [rejAcc_succ, rejStepFn, bOr_ne_zero, ih]
       constructor
       · rintro (⟨i, hi, hv⟩ | hv)
         · exact ⟨i, by omega, hv⟩
@@ -783,14 +759,14 @@ private theorem violatedFn_ne_zero_iff (inst e i : ℕ) :
     violatedFn inst e i ≠ 0 ↔
       (aliveVal0 inst i ≠ 0 ∧ featOf e i ≠ 0) ∨ (aliveVal1 inst i ≠ 0 ∧ featOf e i = 0) := by
   unfold violatedFn
-  rw [bitOr_ne_zero, bitAnd_ne_zero, bitAnd_ne_zero, bitNot_ne_zero]
+  rw [bOr_ne_zero, bAnd_ne_zero, bAnd_ne_zero, bNot_ne_zero]
 
 private theorem rejectsVal_le_one (inst e : ℕ) : rejectsVal inst e ≤ 1 := by
   unfold rejectsVal
   generalize readK inst = t
   induction t with
   | zero => rw [rejAcc_zero]; omega
-  | succ k ih => rw [rejAcc_succ, rejStepFn]; exact bitOr_le_one _ _
+  | succ k ih => rw [rejAcc_succ, rejStepFn]; exact bOr_le_one _ _
 
 /-! ### CJ-B native cost
 
@@ -877,7 +853,7 @@ private theorem tc_cViol1B_le (a i acc : ℕ) (hw : WFBits (instB a)) (hqb : fea
   have hfv : val cFeatB (Nat.pair a (Nat.pair i acc)) ≤ 1 := by rw [val_cFeatB]; exact hqb
   have hnf := tc_cNot_bit hfv
   have hnfv : val (comp cNot cFeatB) (Nat.pair a (Nat.pair i acc)) ≤ 1 := by
-    rw [val_comp, val_cNot']; exact bitNot_le_one _
+    rw [val_comp, val_cNot_eq_bNot]; exact bNot_le_one _
   have hand := tc_cAnd_bit h1v hnfv
   simp only [cViol1B, tc_comp, tc_pair, val_pair]
   omega
@@ -899,7 +875,7 @@ private theorem inv_rejAcc_le_one (M : ℕ) : ∀ t, rejAcc M t ≤ 1 := by
   intro t
   induction t with
   | zero => rw [rejAcc_zero]; omega
-  | succ k ih => rw [rejAcc_succ, rejStepFn]; exact bitOr_le_one _ _
+  | succ k ih => rw [rejAcc_succ, rejStepFn]; exact bOr_le_one _ _
 
 /-- **The per-step cost bound.** Dominated by two fresh CJ-A calls, `O(i)` rounds deep into each. -/
 private theorem tc_cRejStep_le (a i acc : ℕ) (hacc : acc ≤ 1) (hw : WFBits (instB a))
@@ -969,7 +945,7 @@ def cjInitAcc (data : ℕ) : ℕ := Nat.pair data 1
 that into the running verdict, and peel the suffix one cell. -/
 def cjStepFn (inst acc : ℕ) : ℕ :=
   Nat.pair (tailL (exSufC acc))
-    (bitAnd (vC acc) (bitOr (lblOf (headL (exSufC acc))) (rejectsVal inst (headL (exSufC acc)))))
+    (bAnd (vC acc) (bOr (lblOf (headL (exSufC acc))) (rejectsVal inst (headL (exSufC acc)))))
 
 /-! ### The `Code` realisation of stage CJ-C -/
 
@@ -1032,8 +1008,8 @@ private theorem val_cRejC (a i acc : ℕ) :
   rw [cRejC, val_comp, val_cRejArgC, val_cRejLoop_rejectsVal]
 private theorem val_cjStep (a i acc : ℕ) :
     val cjStep (Nat.pair a (Nat.pair i acc)) = cjStepFn a acc := by
-  simp only [cjStep, cV'C, cSafeC, val_pair, val_comp, val_cAnd', val_cOr', val_cTailL, val_cVC,
-    val_cCurLblC, val_cRejC, val_cExSufC, cjStepFn]
+  simp only [cjStep, cV'C, cSafeC, val_pair, val_comp, val_cAnd_eq_bAnd, val_cOr_eq_bOr,
+    val_cTailL, val_cVC, val_cCurLblC, val_cRejC, val_cExSufC, cjStepFn]
 
 private theorem val_cjLoop_raw (n t : ℕ) :
     val (prec cjInit cjStep) (Nat.pair n t) = (cjStepFn n)^[t] (cjInitAcc (readData n)) := by
@@ -1111,7 +1087,7 @@ private theorem inv_vC_le_one (inst : ℕ) : ∀ t,
   | succ k =>
       rw [Function.iterate_succ_apply']
       simp only [cjStepFn, vC, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 
 /-- **Visited-state bit-ness.** At every visited example `i < readM inst`, the label and every
 feature are bits (`WFBits`). -/
@@ -1277,13 +1253,13 @@ private theorem polyBoundedOn_tc_cConjSolve : PolyBoundedOn ConjWF (tc cConjSolv
 into `v`. -/
 private theorem cjStepFn_iterate (inst : ℕ) (exs : List ℕ) (v : ℕ) :
     (cjStepFn inst)^[exs.length] (Nat.pair (encodeList exs) v)
-      = Nat.pair 0 (exs.foldl (fun z e => bitAnd z (bitOr (lblOf e) (rejectsVal inst e))) v) := by
+      = Nat.pair 0 (exs.foldl (fun z e => bAnd z (bOr (lblOf e) (rejectsVal inst e))) v) := by
   induction exs generalizing v with
   | nil => simp [encodeList]
   | cons e es ih =>
       rw [List.length_cons, Function.iterate_succ_apply]
       have hx : cjStepFn inst (Nat.pair (encodeList (e :: es)) v)
-          = Nat.pair (encodeList es) (bitAnd v (bitOr (lblOf e) (rejectsVal inst e))) := by
+          = Nat.pair (encodeList es) (bAnd v (bOr (lblOf e) (rejectsVal inst e))) := by
         simp only [cjStepFn, exSufC, vC, Nat.unpair_pair, headL_encode_cons, tailL_encode_cons]
       rw [hx, ih]
       simp only [List.foldl_cons]
@@ -1294,13 +1270,13 @@ theorem conjDecideVal_ne_zero_iff (inst : ℕ) (exs : List ℕ)
     (hdeq : readData inst = encodeList exs) (hdlen : exs.length = readM inst) :
     conjDecideVal inst ≠ 0 ↔ ∀ e ∈ exs, lblOf e ≠ 0 ∨ rejectsVal inst e ≠ 0 := by
   have hval : conjDecideVal inst
-      = exs.foldl (fun z e => bitAnd z (bitOr (lblOf e) (rejectsVal inst e))) 1 := by
+      = exs.foldl (fun z e => bAnd z (bOr (lblOf e) (rejectsVal inst e))) 1 := by
     unfold conjDecideVal cjAcc
     simp only [cjInitAcc]
     rw [hdeq, ← hdlen, cjStepFn_iterate]
     simp only [vC, Nat.unpair_pair]
   rw [hval, and_fold_ne_zero_iff]
-  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bitOr_ne_zero]
+  simp only [ne_eq, one_ne_zero, not_false_eq_true, true_and, bOr_ne_zero]
 
 theorem conjDecideVal_le_one (inst : ℕ) : conjDecideVal inst ≤ 1 := by
   unfold conjDecideVal cjAcc
@@ -1311,7 +1287,7 @@ theorem conjDecideVal_le_one (inst : ℕ) : conjDecideVal inst ≤ 1 := by
   | succ k ih =>
       rw [Function.iterate_succ_apply']
       simp only [cjStepFn, vC, Nat.unpair_pair]
-      exact bitAnd_le_one _ _
+      exact bAnd_le_one _ _
 
 /-- **`polyTime_conj_solve`.** The elimination decider is poly-time on the honest well-formed
 domain: `cConjSolve` computes it (`val_cConjSolve`), its native cost is `PolyBoundedOn`

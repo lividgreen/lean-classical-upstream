@@ -47,25 +47,6 @@ tracks two bits over the covered examples: `sawZero` (some covered example is la
 `sawOne` (some covered example is labelled `1`); then `isPure = ¬(sawZero ∧ sawOne)` and
 `commonLabel = sawOne`. Realized as a carried-suffix `prec` loop over `i < readM inst`. -/
 
-/-! ### The semantic bit-ops (mirror the gate `val` laws) -/
-
-/-- `¬` on a bit — mirrors `val_cNot`. -/
-def bNot (n : ℕ) : ℕ := if n = 0 then 1 else 0
-/-- `∧` on bits — mirrors `val_cAnd`. -/
-def bAnd (a b : ℕ) : ℕ := if a = 0 then 0 else (if b = 0 then 0 else 1)
-/-- `∨` on bits — mirrors `val_cOr`. -/
-def bOr (a b : ℕ) : ℕ := if a = 0 then (if b = 0 then 0 else 1) else 1
-/-- bit-equality — mirrors `val_cEqBit`. -/
-def bEq (a b : ℕ) : ℕ := if a = 0 then (if b = 0 then 1 else 0) else (if b = 0 then 0 else 1)
-
-private theorem bNot_le_one (n : ℕ) : bNot n ≤ 1 := by unfold bNot; split <;> simp
-private theorem bAnd_le_one (a b : ℕ) : bAnd a b ≤ 1 := by
-    unfold bAnd; split <;> [simp; split <;> simp]
-private theorem bOr_le_one (a b : ℕ) : bOr a b ≤ 1 := by
-    unfold bOr; split <;> [split <;> simp; simp]
-private theorem bEq_le_one (a b : ℕ) : bEq a b ≤ 1 := by
-  unfold bEq; split <;> split <;> simp
-
 /-! ### Reads as `Code`s -/
 
 /-- `headL` as a `Code` (`comp left right`). -/
@@ -151,11 +132,6 @@ Gate `val` laws restated with the semantic bit-ops (definitional folds) so the s
 `stepFn` form. The step input is `X = ⟨a, ⟨i, acc⟩⟩`; the seed `a` carries `j, p`, and `i` is unused
 (carried-suffix scan — the current cell is the head of the carried suffix). -/
 
-private theorem val_cNot' (n : ℕ) : val cNot n = bNot n := val_cNot n
-private theorem val_cAnd' (a b : ℕ) : val cAnd (Nat.pair a b) = bAnd a b := val_cAnd a b
-private theorem val_cOr' (a b : ℕ) : val cOr (Nat.pair a b) = bOr a b := val_cOr a b
-private theorem val_cEqBit' (a b : ℕ) : val cEqBit (Nat.pair a b) = bEq a b := val_cEqBit a b
-
 /-! The step code's pieces, all read off the step input `X = ⟨a, ⟨i, acc⟩⟩`: the `c*a` pair reaches
 into the seed `a` for the literal, the rest into `acc`. They build up in one chain — the current
 mask bit and example, the example's label and feature, whether the literal covers it, and finally
@@ -217,8 +193,8 @@ private theorem val_cStep (a i acc : ℕ) :
     val cStep (Nat.pair a (Nat.pair i acc)) = stepFn (jOf a) (pOf a) acc := by
   simp only [cStep, cZ0', cZ1', cCov, cNotLbl, cB, cEqFP, cFeat, cFv, cE, cLbl, cEx, cMs, cZ0, cZ1,
     cAcc, cJa, cPa, val_pair, val_comp, val_left, val_right, val_cHead, val_cTail, val_cPeel,
-    val_cNot', val_cAnd', val_cOr', val_cEqBit', val_cJ, val_cP, Nat.unpair_pair,
-    stepFn, msOf, exOf, z0Of, z1Of, lblOf, fvOf, featOf]
+    val_cNot_eq_bNot, val_cAnd_eq_bAnd, val_cOr_eq_bOr, val_cEqBit_eq_bEq, val_cJ, val_cP,
+    Nat.unpair_pair, stepFn, msOf, exOf, z0Of, z1Of, lblOf, fvOf, featOf]
 
 /-- **Loop = iterated step.** The `prec` loop iterates the semantic step `t` times from
 `initAcc`. -/
@@ -270,16 +246,6 @@ private theorem stepFn_iterate (j p : ℕ) (exs : List ℕ) :
           rw [hx, ih mbs _ _ hlen', List.zip_cons_cons, List.foldl_cons]
 
 /-! ### Characterising the fold: `sawZero`/`sawOne` as coverage existentials -/
-
-private theorem bOr_ne_zero (a b : ℕ) : bOr a b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by
-  unfold bOr; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bAnd_ne_zero (a b : ℕ) : bAnd a b ≠ 0 ↔ a ≠ 0 ∧ b ≠ 0 := by
-  unfold bAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bNot_ne_zero (n : ℕ) : bNot n ≠ 0 ↔ n = 0 := by
-  unfold bNot; by_cases h : n = 0 <;> simp [h]
-private theorem bAnd_eq_zero (a b : ℕ) : bAnd a b = 0 ↔ a = 0 ∨ b = 0 := by
-  unfold bAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bAnd_le_left (a b : ℕ) : bAnd a b ≤ a := by unfold bAnd; split_ifs <;> omega
 
 /-- Split a componentwise pair `foldl` into two independent scalar `foldl`s. -/
 private theorem foldl_pair {α : Type*} (F G : α → ℕ → ℕ) (l : List α) (a b : ℕ) :
@@ -375,8 +341,8 @@ def cPurity : Code := comp cFinal (comp (prec cInit cStep) (pair cId cCount))
 private theorem val_cFinal (acc : ℕ) :
     val cFinal acc = Nat.pair (bNot (bAnd (z0Of acc) (z1Of acc)))
       (Nat.pair (z1Of acc) (bOr (z0Of acc) (z1Of acc))) := by
-  simp only [cFinal, cSawAny, cZ0acc, cZ1acc, val_pair, val_comp, val_left, val_right, val_cNot',
-    val_cAnd', val_cOr', z0Of, z1Of]
+  simp only [cFinal, cSawAny, cZ0acc, cZ1acc, val_pair, val_comp, val_left, val_right,
+    val_cNot_eq_bNot, val_cAnd_eq_bAnd, val_cOr_eq_bOr, z0Of, z1Of]
 private theorem val_cId (n : ℕ) : val cId n = n := by
   simp only [cId, val_pair, val_left, val_right, Nat.pair_unpair]
 private theorem val_cCount (n : ℕ) : val cCount n = readM (instOf n) := by
@@ -526,14 +492,14 @@ private theorem vs_cFeat (a i acc : ℕ) :
     val_right, Nat.unpair_pair, exOf, fvOf, jOf, featOf]
 private theorem vs_cEqFP (a i acc : ℕ) :
     val cEqFP (Nat.pair a (Nat.pair i acc)) = bEq (featOf (headL (exOf acc)) (jOf a)) (pOf a) := by
-  simp only [cEqFP, val_comp, val_pair, val_cEqBit', vs_cFeat, vs_cPa]
+  simp only [cEqFP, val_comp, val_pair, val_cEqBit_eq_bEq, vs_cFeat, vs_cPa]
 private theorem vs_cCov (a i acc : ℕ) :
     val cCov (Nat.pair a (Nat.pair i acc))
       = bAnd (headL (msOf acc)) (bEq (featOf (headL (exOf acc)) (jOf a)) (pOf a)) := by
-  simp only [cCov, val_comp, val_pair, val_cAnd', vs_cB, vs_cEqFP]
+  simp only [cCov, val_comp, val_pair, val_cAnd_eq_bAnd, vs_cB, vs_cEqFP]
 private theorem vs_cNotLbl (a i acc : ℕ) :
     val cNotLbl (Nat.pair a (Nat.pair i acc)) = bNot (lblOf (headL (exOf acc))) := by
-  simp only [cNotLbl, val_comp, val_cNot', vs_cLbl]
+  simp only [cNotLbl, val_comp, val_cNot_eq_bNot, vs_cLbl]
 
 /-- The feature peel costs `≤ 8·(index) + 4`. -/
 private theorem tc_cPeel_le (L m : ℕ) : tc cPeel (Nat.pair L m) ≤ 8 * m + 4 := by
@@ -1039,8 +1005,8 @@ private theorem rfindFree_cMuStep : RfindFree cMuStep := by
 private theorem val_cMuStep (a i acc : ℕ) :
     val cMuStep (Nat.pair a (Nat.pair i acc)) = muStepFn (jOf a) (pOf a) acc := by
   simp only [cMuStep, cNewBit, cMuBuilt, cB, cEqFP, cFeat, cFv, cE, cMs, cEx, cAcc, cJa, cPa,
-    val_pair, val_comp, val_left, val_right, val_cHead, val_cTail, val_cPeel, val_cNot', val_cAnd',
-    val_cEqBit', val_cJ, val_cP, val_constCode, Nat.unpair_pair,
+    val_pair, val_comp, val_left, val_right, val_cHead, val_cTail, val_cPeel, val_cNot_eq_bNot,
+    val_cAnd_eq_bAnd, val_cEqBit_eq_bEq, val_cJ, val_cP, val_constCode, Nat.unpair_pair,
     muStepFn, muBuilt, msOf, exOf, fvOf, featOf]
 
 /-- The per-`(bit, example)` update: `bit ∧ ¬(feature-j = p)` (always a bit). -/
@@ -1539,7 +1505,7 @@ private theorem val_cExpand (a i acc : ℕ) :
               by
   simp only [cExpand, cFold, cIX, cAccX, cInstN, cMaskN, cPack0, cPack1, val_pair, val_comp,
       val_left,
-    val_right, val_cAnd', val_cPurity, val_constCode, val_zero, Nat.unpair_pair, flVerdict,
+    val_right, val_cAnd_eq_bAnd, val_cPurity, val_constCode, val_zero, Nat.unpair_pair, flVerdict,
         coverLit,
     isPureLit, sawAnyLit, litLabel, packLit, flInst, flMask]
 
@@ -1617,9 +1583,9 @@ private theorem val_cCombine (i acc v0 v1 : ℕ) :
                     then v0.unpair.2 else v1.unpair.2)))) := by
   simp only [cCombine, ccFound', ccJ', ccP', ccL', ccPin, ccChosen, ccJ, ccP, ccL, ccFound,
     ccCover0, ccLab0, ccCover1, ccLab1, ccNF, ccAny, ccNew, ccC0, ccC1, ccAcc, ccV0, ccV1,
-    val_pair, val_comp, val_left, val_right, val_zero, val_constCode, val_cMux, val_cNot',
-        val_cAnd',
-    val_cOr', Nat.unpair_pair, flFound, flJ, flP, flL]
+    val_pair, val_comp, val_left, val_right, val_zero, val_constCode, val_cMux, val_cNot_eq_bNot,
+        val_cAnd_eq_bAnd,
+    val_cOr_eq_bOr, Nat.unpair_pair, flFound, flJ, flP, flL]
   rfl
 
 /-- One greedy round: expand to both verdicts, then combine. -/
@@ -1915,7 +1881,7 @@ private theorem tc_cCombine_le (i acc v0 v1 : ℕ)
   simp only [cCombine, ccFound', ccJ', ccP', ccL', ccPin, ccChosen, ccNF, ccAny, ccNew, ccC0, ccC1,
     ccFound, ccJ, ccP, ccL, ccCover0, ccLab0, ccCover1, ccLab1, ccAcc, ccV0, ccV1,
     tc_pair, tc_comp, tc_left, tc_right, tc_zero, val_pair, val_comp, val_left, val_right, val_zero,
-    val_constCode, val_cNot', val_cAnd', val_cOr', Nat.unpair_pair]
+    val_constCode, val_cNot_eq_bNot, val_cAnd_eq_bAnd, val_cOr_eq_bOr, Nat.unpair_pair]
   omega
 
 /-- **The per-step cost**: two purity calls, the two `O(1)` verdict folds, plus the `O(1)`

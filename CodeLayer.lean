@@ -8,9 +8,12 @@ public import CodeLayer.BitStringPrimrec
 public import CodeLayer.Code.BitGates
 public import CodeLayer.Code.EvalLaws
 public import CodeLayer.Code.SizeArith
+public import CodeLayer.ConditionalComplexity
+public import CodeLayer.PolyGrowth
 public import CodeLayer.PolyTime
 public import CodeLayer.PrefixInvariance
 public import CodeLayer.PriorNormalization
+public import CodeLayer.RawBitCost
 public import CodeLayer.SerializationParse
 public import CodeLayer.TimeCost
 

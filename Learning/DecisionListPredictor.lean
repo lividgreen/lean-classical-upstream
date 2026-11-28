@@ -110,14 +110,12 @@ private theorem rfindFree_cCountM : RfindFree cCountM := trivial
 private theorem rfindFree_cAzLoop : RfindFree cAzLoop :=
   ⟨⟨rfindFree_cAzInit, rfindFree_cAzStep⟩, rfindFree_cIdN, rfindFree_cCountM⟩
 
-private theorem val_cAnd' (a b : ℕ) : val cAnd (Nat.pair a b) = bAnd a b := val_cAnd a b
-private theorem val_cNot' (n : ℕ) : val cNot n = bNot n := val_cNot n
 
 private theorem val_cAzStep (a i acc : ℕ) :
     val cAzStep (Nat.pair a (Nat.pair i acc)) = azStepFn acc := by
   simp only [cAzStep, cAzFlag', cAzHead, cAzTail, cAzMs, cAzFlag, cAzAcc, val_pair, val_comp,
-    val_left, val_right, val_cHd, val_cTl, val_cAnd', val_cNot', Nat.unpair_pair, azStepFn, azMs,
-    azFlag]
+    val_left, val_right, val_cHd, val_cTl, val_cAnd_eq_bAnd, val_cNot_eq_bNot, Nat.unpair_pair,
+    azStepFn, azMs, azFlag]
 
 private theorem val_cAzInit (N : ℕ) : val cAzInit N = azInitAcc N.unpair.2 := by
   simp only [cAzInit, val_pair, val_right, val_constCode, azInitAcc]
@@ -144,13 +142,6 @@ def allZeroVal (N : ℕ) : ℕ := val cAllZero N
 
 /-! ### `all_zero_iff` — the scan's correctness against the `List` model -/
 
-private theorem bAnd_le_one (a b : ℕ) : bAnd a b ≤ 1 := by unfold bAnd; split_ifs <;> simp
-private theorem bNot_le_one (n : ℕ) : bNot n ≤ 1 := by unfold bNot; split <;> simp
-private theorem bOr_le_one (a b : ℕ) : bOr a b ≤ 1 := by unfold bOr; split_ifs <;> simp
-private theorem bAnd_ne_zero (a b : ℕ) : bAnd a b ≠ 0 ↔ a ≠ 0 ∧ b ≠ 0 := by
-  unfold bAnd; by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
-private theorem bNot_ne_zero (n : ℕ) : bNot n ≠ 0 ↔ n = 0 := by
-  unfold bNot; by_cases h : n = 0 <;> simp [h]
 
 /-- **The scan realizes the fold.** Running the semantic step over an encoded list for `bs.length`
 iterations from seed `z` empties the suffix and `AND`-negation-folds `bs` into `z`. -/
@@ -275,7 +266,7 @@ private theorem tc_cAzStep_le (a i acc : ℕ) (hmask : headL (azMs acc) ≤ 1) (
     simp only [tc_comp]; omega
   have hNotHeadV : val (comp cNot cAzHead) (Nat.pair a (Nat.pair i acc)) =
       bNot (headL (azMs acc)) := by
-    simp only [val_comp, val_cNot', hHeadV]
+    simp only [val_comp, val_cNot_eq_bNot, hHeadV]
   have hPairT : tc (pair cAzFlag (comp cNot cAzHead)) (Nat.pair a (Nat.pair i acc)) ≤ 28 := by
     have := hFlagT; have := hNotHeadT; simp only [tc_pair]; omega
   have hAndT : tc cAnd (val (pair cAzFlag (comp cNot cAzHead)) (Nat.pair a (Nat.pair i acc))) ≤
@@ -761,16 +752,13 @@ def cForced : Code := comp cForcedCore cD01
 label), `⟨0, 0⟩` otherwise (empty or split). -/
 def forcedVal (n x : ℕ) : ℕ := val cForced (Nat.pair n x)
 
-private theorem val_cAnd'' (a b : ℕ) : val cAnd (Nat.pair a b) = bAnd a b := val_cAnd a b
-private theorem val_cOr'' (a b : ℕ) : val cOr (Nat.pair a b) = bOr a b := val_cOr a b
-private theorem val_cNot'' (n : ℕ) : val cNot n = bNot n := val_cNot n
 
 private theorem val_cForcedCore (d0 d1 : ℕ) :
     val cForcedCore (Nat.pair d0 d1)
       = Nat.pair (bOr (bAnd d0 (bNot d1)) (bAnd d1 (bNot d0)))
           (bAnd (bOr (bAnd d0 (bNot d1)) (bAnd d1 (bNot d0))) d1) := by
   simp only [cForcedCore, cFlagCore, cLabelCore, cD0core, cD1core, val_pair, val_comp,
-    val_left, val_right, val_cAnd'', val_cOr'', val_cNot'', Nat.unpair_pair]
+    val_left, val_right, val_cAnd_eq_bAnd, val_cOr_eq_bOr, val_cNot_eq_bNot, Nat.unpair_pair]
 
 /-- The two extended decisions, named for readability. -/
 def d0V (n x : ℕ) : ℕ := decideVal (extPacked n (mkEx 0 x))
@@ -1098,14 +1086,14 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
     have := tc_cNot_bit hb
     simp only [tc_comp]; omega
   have hvNotD1 : val (comp cNot cD1core) (Nat.pair d0 d1) = bNot d1 := by
-    simp [val_comp, val_cNot'', hvD1]
+    simp [val_comp, val_cNot_eq_bNot, hvD1]
   have hNotD0 : tc (comp cNot cD0core) (Nat.pair d0 d1) ≤ 14 := by
     have := hD0
     have hb : val cD0core (Nat.pair d0 d1) ≤ 1 := by rw [hvD0]; exact h0
     have := tc_cNot_bit hb
     simp only [tc_comp]; omega
   have hvNotD0 : val (comp cNot cD0core) (Nat.pair d0 d1) = bNot d0 := by
-    simp [val_comp, val_cNot'', hvD0]
+    simp [val_comp, val_cNot_eq_bNot, hvD0]
   have hAnd1 : tc cAnd (val (pair cD0core (comp cNot cD1core)) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvD0, hvNotD1]
     exact tc_cAnd_bit h0 (bNot_le_one _)
@@ -1115,7 +1103,7 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
     have := hPair1; have := hAnd1; simp only [tc_comp]; omega
   have hvBranch1 : val (comp cAnd (pair cD0core (comp cNot cD1core))) (Nat.pair d0 d1)
       = bAnd d0 (bNot d1) := by
-    simp [val_comp, val_pair, val_cAnd'', hvD0, hvNotD1]
+    simp [val_comp, val_pair, val_cAnd_eq_bAnd, hvD0, hvNotD1]
   have hAnd2 : tc cAnd (val (pair cD1core (comp cNot cD0core)) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvD1, hvNotD0]
     exact tc_cAnd_bit h1 (bNot_le_one _)
@@ -1125,7 +1113,7 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
     have := hPair2; have := hAnd2; simp only [tc_comp]; omega
   have hvBranch2 : val (comp cAnd (pair cD1core (comp cNot cD0core))) (Nat.pair d0 d1)
       = bAnd d1 (bNot d0) := by
-    simp [val_comp, val_pair, val_cAnd'', hvD1, hvNotD0]
+    simp [val_comp, val_pair, val_cAnd_eq_bAnd, hvD1, hvNotD0]
   have hPairBoth : tc (pair (comp cAnd (pair cD0core (comp cNot cD1core)))
       (comp cAnd (pair cD1core (comp cNot cD0core)))) (Nat.pair d0 d1) ≤ 443 := by
     have := hBranch1; have := hBranch2; simp only [tc_pair]; omega
@@ -1136,7 +1124,7 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
   have hFlag : tc cFlagCore (Nat.pair d0 d1) ≤ 465 := by
     have := hPairBoth; have := hOr; simp only [cFlagCore, tc_comp]; omega
   have hvFlag : val cFlagCore (Nat.pair d0 d1) = bOr (bAnd d0 (bNot d1)) (bAnd d1 (bNot d0)) := by
-    simp only [cFlagCore, val_comp, val_pair, val_cOr'', hvBranch1, hvBranch2]
+    simp only [cFlagCore, val_comp, val_pair, val_cOr_eq_bOr, hvBranch1, hvBranch2]
   have hAnd3 : tc cAnd (val (pair cFlagCore cD1core) (Nat.pair d0 d1)) ≤ 204 := by
     rw [val_pair, hvFlag, hvD1]
     exact tc_cAnd_bit (bOr_le_one _ _) h1

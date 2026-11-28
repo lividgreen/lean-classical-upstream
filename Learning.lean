@@ -5,6 +5,7 @@ public import Learning.BayesRedundancy
 public import Learning.ConjunctionPredictor
 public import Learning.ConjunctionSolver
 public import Learning.DecisionListData
+public import Learning.DecisionListLearnable
 public import Learning.DecisionListPredictor
 public import Learning.DecisionListSolver
 public import Learning.DualHelly

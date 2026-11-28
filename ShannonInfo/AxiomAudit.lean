@@ -2,7 +2,7 @@ module
 
 public import ShannonInfo.BitGuessing
 public import ShannonInfo.ChengCCC
-public import ShannonInfo.CslibFrontier.Probability.ProductConditioning.SideInformation
+public import CslibFrontier.Probability.ProductConditioning.SideInformation
 public import ShannonInfo.FiniteInfoTheory
 
 

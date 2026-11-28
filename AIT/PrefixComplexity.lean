@@ -158,7 +158,7 @@ universal a-priori semimeasure). Inject outputs into descriptions via the inject
 `K` (`tsum_comp_le_tsum_of_injective`), then apply the Kraft bound `kraft_plen`. -/
 theorem kraft_KP : ∑' x, (2⁻¹ : ℝ≥0∞) ^ (KP x) ≤ 1 := by
   simp_rw [KP_eq]
-  exact (ENNReal.tsum_comp_le_tsum_of_injective K_injective
+  exact (tsum_comp_le_tsum_of_injective K_injective
     (fun m => (2⁻¹ : ℝ≥0∞) ^ (plen m))).trans kraft_plen
 
 /-- **The prior `w(R') = 2⁻ᴷᴾ⁽ᵉⁿᶜᵒᵈᵉ ᴿ'⁾` is a semimeasure** over any encodable rule class
@@ -166,7 +166,7 @@ theorem kraft_KP : ∑' x, (2⁻¹ : ℝ≥0∞) ^ (KP x) ≤ 1 := by
 (`tsum_comp_le_tsum_of_injective`). -/
 theorem kraft_prior {ι : Type*} [Encodable ι] :
     ∑' i : ι, (2⁻¹ : ℝ≥0∞) ^ (KP (Encodable.encode i)) ≤ 1 :=
-  (ENNReal.tsum_comp_le_tsum_of_injective Encodable.encode_injective
+  (tsum_comp_le_tsum_of_injective Encodable.encode_injective
     (fun m => (2⁻¹ : ℝ≥0∞) ^ (KP m))).trans kraft_KP
 
 /-! ## Uncomputability of `KP` (sanity follow-on; not load-bearing for the semimeasure headline) -/

@@ -26,8 +26,8 @@ abstract: >-
   universal prefix machine built from serialized codes; the statistical-query
   model with verified learners; Ville's inequality; Hoeffding's bound for
   finite-state Markov chains under a spectral gap; assemblies over Kleene's
-  first algebra; finite Shannon information theory; and a port of the
-  pointwise Birkhoff ergodic theorem. No sorry, no native_decide, standard
+  first algebra; finite Shannon information theory; and ports of the
+  pointwise Birkhoff ergodic theorem and of Kneser's addition theorem. No sorry, no native_decide, standard
   axioms only, with each capstone's axiom footprint asserted by a
   build-enforced guard.
 license: Apache-2.0

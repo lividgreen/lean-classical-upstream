@@ -5,9 +5,12 @@ public import CodeLayer.BinaryConstant
 public import CodeLayer.BinaryKraft
 public import CodeLayer.BitStringPrimrec
 public import CodeLayer.Code.BitGates
+public import CodeLayer.ConditionalComplexity
+public import CodeLayer.PolyGrowth
 public import CodeLayer.PolyTime
 public import CodeLayer.PrefixInvariance
 public import CodeLayer.PriorNormalization
+public import CodeLayer.RawBitCost
 public import CodeLayer.TimeCost
 
 
@@ -141,6 +144,14 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.spaceCost_prec_le
 
+-- The keystone of the space laws: an output is never wider than the workspace charged for
+-- producing it, so the composition and pairing laws can bound a composite by its parts' grades.
+-- The `RfindFree` hypothesis is essential, `spaceCost` pricing `rfind'` as the placeholder `0`.
+set_option linter.style.longLine false in
+/-- info: 'TimeCost.size_val_le_spaceCost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.size_val_le_spaceCost
+
 -- The `PolyTime` predicate and its closure toolkit (`CodeLayer/PolyTime.lean`), downstream
 -- infra for bounding a concrete algorithm's native `tc`. `PolyTime` bundles an rfind'-free witness,
 -- a poly-in-input-bit-length step count, and a poly output bit-length (the last clause is required
@@ -251,6 +262,13 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms CodeEvalLaws.eval_succ
 
+-- Unbounded search as a one-probe recurrence: Mathlib states the `rfind'` clause through
+-- `Nat.rfind` over an offset, and this is the recurrence that probes once and moves the offset.
+set_option linter.style.longLine false in
+/-- info: 'CodeEvalLaws.eval_rfind'_unfold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CodeEvalLaws.eval_rfind'_unfold
+
 /-- info: 'KolmogorovComplexity.Computes.unique' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms KolmogorovComplexity.Computes.unique
@@ -334,3 +352,117 @@ set_option linter.style.longLine false in
 /-- info: 'AdditiveComplexity.KE_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms AdditiveComplexity.KE_unbounded
+
+-- Conditional additive complexity and the price of a raw bit string.
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.KEcond_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.KEcond_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.card_KEcond_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.card_KEcond_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.card_elen_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.card_elen_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.elen_bconst_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.elen_bconst_ge
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.sum_two_pow_neg_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.sum_two_pow_neg_size
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.exists_KE_gt_size_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.exists_KE_gt_size_add
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.codeRadius_cubic_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.codeRadius_cubic_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.code_weight_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.code_weight_sum_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.card_codes_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.card_codes_le
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.exists_KE_ge_of_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.exists_KE_ge_of_card
+
+-- The code layer's further reusable laws: the constructor lemmas of the `rfind'`-free fragment and
+-- its decision instance, the bit operations the gates compute, the domain-relative polynomial
+-- bound's algebra, and the exact description of the bit-strings of bounded length.
+
+/-- info: 'TimeCost.rfindFree_pair' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.rfindFree_pair
+
+/-- info: 'TimeCost.rfindFree_comp' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.rfindFree_comp
+
+/-- info: 'TimeCost.rfindFree_prec' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.rfindFree_prec
+
+/-- info: 'TimeCost.not_rfindFree_rfind'' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.not_rfindFree_rfind'
+
+/-- info: 'TimeCost.instDecidablePredCodeRfindFree' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.instDecidablePredCodeRfindFree
+
+/-- info: 'BitGates.val_cNot_eq_bNot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BitGates.val_cNot_eq_bNot
+
+/-- info: 'BitGates.val_cEqBit_eq_bEq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BitGates.val_cEqBit_eq_bEq
+
+/-- info: 'BitGates.bAnd_le_one' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BitGates.bAnd_le_one
+
+/-- info: 'TimeCost.PolyBoundedOn.mono' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.PolyBoundedOn.mono
+
+/-- info: 'TimeCost.PolyBoundedOn.add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.PolyBoundedOn.add
+
+/-- info: 'TimeCost.PolyBoundedOn.mul' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.PolyBoundedOn.mul
+
+/-- info: 'TimeCost.PolyBoundedOn.pow' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms TimeCost.PolyBoundedOn.pow
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.mem_bitLists_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.mem_bitLists_iff
+
+set_option linter.style.longLine false in
+/-- info: 'AdditiveComplexity.card_bitLists_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms AdditiveComplexity.card_bitLists_eq
