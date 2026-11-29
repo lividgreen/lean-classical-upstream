@@ -613,7 +613,7 @@ As a dependency, with its nine library roots by field:
 [[require]]
 name = "classical_upstream"
 git = "https://github.com/lividgreen/lean-classical-upstream"
-rev = "<tag>"  -- pin to a tagged release
+rev = "<tag>"  # pin to a tagged release
 ```
 
 What a root costs to import: `CodeLayer`, `AnytimeValid`, `ErgodicTheory`,
