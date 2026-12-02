@@ -32,8 +32,8 @@ Lean here first, in the form stated:
 - **The statistical-query model**: the dimension, an oracle simulated from
   samples, and the lower bound for parity.
 - **Two learning algorithms verified for correctness and running time in one
-  statement**: Valiant's conjunctions and Rivest's decision lists, on a
-  step-counting cost model over Mathlib's codes.
+  statement**: the conjunctions of Valiant and the decision lists of Rivest,
+  on a step-counting cost model over Mathlib's codes.
 - **Hoeffding's bound for a finite-state Markov chain** under a spectral gap.
 - **The category of assemblies over Kleene's first algebra**: Cartesian closed,
   with finite coproducts.
