@@ -367,6 +367,7 @@ private theorem var_le_second_moment {pi : V → ℝ} (hpisum : ∑ x, pi x = 1)
     ring
   linarith [key, sq_nonneg (μ - c)]
 
+set_option linter.longDeclaration false in
 omit [Nonempty V] [MeasurableSpace V] [DiscreteMeasurableSpace V] in
 /-- **The core invariant.** Under `GapContraction` at gap `lam`, a mean-zero
 bounded `g`, and a tilt `t` small enough that a fixed-point inequality `hFP` holds, the transfer
@@ -1026,7 +1027,7 @@ private theorem one_sided_exp_markov
       (m + 1)
   have hexp_le : (1 + t ^ 2 * gapK lam) ^ (m + 1) ≤
       Real.exp (((m + 1 : ℕ) : ℝ) * (t ^ 2 * gapK lam)) := by
-    rw [Real.exp_nat_mul]
+    rw [Real.exp_natCast_mul]
     have h1 : (1:ℝ) + t ^ 2 * gapK lam ≤ Real.exp (t ^ 2 * gapK lam) := by
       rw [add_comm]; exact Real.add_one_le_exp _
     have hu : 0 < 1 - lam ^ 2 := by nlinarith
@@ -1426,8 +1427,8 @@ private theorem chainMeasure_isProbabilityMeasure (P : V → V → ℝ) (pi : V 
 /-- The Ionescu-Tulcea family's finite index `Finset.Iic n`, reindexed to `Fin (n + 1)`. -/
 private noncomputable def iicFinEquiv (n : ℕ) :
     (Π _ : (Finset.Iic n : Finset ℕ), V) ≃ (Fin (n + 1) → V) where
-  toFun x j := x ⟨j.1, Finset.mem_Iic.2 (Nat.lt_succ_iff.mp j.2)⟩
-  invFun w i := w ⟨i.1, Nat.lt_succ_iff.mpr (Finset.mem_Iic.mp i.2)⟩
+  toFun x j := x ⟨j.val, Finset.mem_Iic.2 (Nat.lt_succ_iff.mp j.isLt)⟩
+  invFun w i := w ⟨i.val, Nat.lt_succ_iff.mpr (Finset.mem_Iic.mp i.property)⟩
   left_inv x := by funext i; rfl
   right_inv w := by funext j; rfl
 

@@ -164,9 +164,6 @@ private theorem primrec_nOf : Primrec nOf :=
 private theorem primrec_kOf : Primrec kOf :=
   Primrec.snd.comp (Primrec.unpair.comp (Primrec.snd.comp Primrec.unpair))
 
-set_option maxHeartbeats 4000000 in
--- The nested-bind `Partrec₂`/`fixed_point₂` elaboration over the `Code × List Bool` shape is
--- heavy in this imported environment, as in `chaitin_bound`; default 200k heartbeats is short.
 /-- **Chaitin's bound, abstract form, on `KB`.** A computably enumerable relation that
 asserts only TRUE `KB`-lower-bounds is bounded, at every `KB`-description `(d, q)` of its own
 enumerator's code, by a FIXED `elen c₀` plus that description's own length —

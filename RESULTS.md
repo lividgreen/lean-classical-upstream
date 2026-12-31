@@ -230,6 +230,19 @@ docstring carries the full statement and its boundary.
   (`exists_stream_mistakes_eq`); the `K − 1` bound of Hanneke, Livni and
   Moran (2021, Remark 1), `K` the dual Helly number.
 
+- **Classes that shatter no two points** (`VCDimensionOne.lean`): over a
+  finite family of two-valued functions that are distinct on a finite set of
+  points and shatter no two of them, a class of Vapnik–Chervonenkis dimension
+  at most one, a family of two members or more has a member alone on its side
+  of some point, no other member having its label there
+  (`VCDimensionOne.exists_mem_unique_label`); and where the family has one
+  more member than there are points, a maximum class, every member has toward
+  every other a member that differs from it at exactly one point, where it
+  takes the other's label (`VCDimensionOne.exists_step_toward`), so the
+  one-inclusion graph of the class is connected. Both are proved from the
+  shattering condition alone, by a least side and by removing a member alone
+  on its side with its point.
+
 - **A learner verified correct and polynomial-step at once**
   (`DecisionListSolver.lean`): the step model carries a greedy decision-list
   learner verified **both correct and `poly(m,k)`-step** — we believe the
@@ -311,9 +324,20 @@ docstring carries the full statement and its boundary.
   (`eventuallyPeriodic_column_between`); rule `90` after `2^j` steps is the sum
   of the cells `2^j` away (`iterate_two_pow_step90`), and any linear rule after `2^j`
   steps is its own combination of the cells `2^j` away, the Frobenius identity in
-  characteristic two (`iterate_two_pow_step_linear`); and from the single seed
+  characteristic two (`iterate_two_pow_step_linear`), and over `ZMod 3` after
+  `3^j` steps the same with the cells `3^j` away, the identity in characteristic
+  three (`iterate_three_pow_step_linear`); and from the single seed
   its column at cell `1` is not eventually periodic
-  (`not_eventuallyPeriodic_column_step90_single_one`).
+  (`not_eventuallyPeriodic_column_step90_single_one`). At a rule injective
+  in its left variable whose left border moves, a configuration quiescent to
+  the left of a cell and not at it has at most one eventually periodic column
+  (`eventuallyPeriodic_column_unique_of_left_injective`), and the mirror holds
+  for the right variable
+  (`eventuallyPeriodic_column_unique_of_right_injective`), Jen (1990,
+  Proposition 3); the hypotheses hold together at rule `90` from the single
+  seed (`eventuallyPeriodic_column_unique_of_left_injective_nonvacuous`), and
+  the moving border is needed, the right shift having two eventually periodic
+  columns (`eventuallyPeriodic_column_unique_of_left_injective_guard`).
 - **Pascal's triangle modulo two** (`PascalColumns.lean`): from the single seed,
   rule `90`'s value at cell `a − b` and step `a + b` is `C(a + b, a)` modulo two
   (`step_rule90_single_pascal`), zero at the other cells, and `1` exactly when
@@ -408,7 +432,15 @@ docstring carries the full statement and its boundary.
   Boccara and Fukś's (1998), stated there on cyclic configurations; their
   later characterization by a sum of the rule's values (2002, Theorem 2.1),
   which they credit in general to Hattori and Takesue (1991), is equivalent
-  to the flux form at three inputs and is not formalized here.
+  to the flux form at three inputs and is not formalized here. A rule below a
+  rule with a flux, its value at most the other's at each triple, never
+  increases the number of ones (`ones_step_le_of_le`, its hypotheses met with a
+  strict drop in `ones_step_le_of_le_nonvacuous`), and a quiescent elementary
+  rule never increases it exactly when it lies below one of the five
+  (`ones_step_le_iff`), the other 82 failing at one of the configurations 1,
+  11, 101 and 11011: the domination Moreira, Boccara and Goles (2004, §5.2)
+  state, and the 46 rules Boccara (2007) lists (`le_conserving_iff_mem`,
+  `card_le_conserving`), both there on cyclic configurations.
 - **Cheng's necessity bound** (`ChengCCC.lean`): the misidentification and
   forgetting lower bounds of Cheng (2026), Theorem 4
   (`misid_lower_bound`, `forgetting_lower_bound`).
@@ -422,7 +454,7 @@ docstring carries the full statement and its boundary.
   subobject classifier and equalizers (`classifier_universal`, `chi_unique`,
   `equalizer_universal`).
 
-### `Combinatorics` — property B, binomial sums and Kneser's theorem
+### `Combinatorics` — property B, laminar families and linearly recurrent words
 
 - **Erdős's count of two-colourings** (`PropertyB.lean`): a family of finite
   sets of at least two points each, the sum of `2^(−|A_i|)` over which is at
@@ -431,18 +463,26 @@ docstring carries the full statement and its boundary.
   sets of at least `p ≥ 2` points have it (`PropertyB.of_card_le_two_pow`).
   The three pairs of three points, at sum three quarters, and a single point
   have no property B (`PropertyB.not_three_pairs`, `PropertyB.not_singleton`).
-- **The binomial sum bound** (`BinomialSum.lean`): for `1 ≤ k ≤ n`, the sum of
-  the binomial coefficients `n choose i` over `i ≤ k` is at most `(e n / k)^k`
-  (`Nat.sum_range_succ_choose_le_exp_mul_div_pow`), from each term's bound by
-  `n^i / i!` and the exponential series.
-- **Kneser's addition theorem for the `j`-fold sumset** (`Kneser.lean`): in an
-  abelian group, for a nonempty finite set `s` and `j ≥ 1`, with `H` the
-  stabilizer of `j • s`, `j·|s + H| ≤ |j • s| + (j − 1)·|H|`
-  (`Finset.kneser_nsmul`; Kneser 1953, in the form of Tao and Vu, *Additive
-  Combinatorics*, §5.2), by induction on `j` from the two-set theorem
-  `Finset.add_kneser` of Bakšys and Dillies, ported here from
-  [`misc-yd`](https://github.com/YaelDillies/misc-yd) with its licence and
-  attribution (`Kneser/MulStab.lean`, `Kneser/Kneser.lean`).
+- **The bound on laminar families** (`LaminarFamily.lean`): a family of
+  distinct nonempty subsets of a nonempty finite set `U`, any two of them
+  nested or disjoint, has at most `2|U| − 1` members
+  (`Finset.card_add_one_le_two_mul_card_of_laminar`), attained on two points
+  by their two singletons and the pair
+  (`Finset.card_add_one_le_two_mul_card_of_laminar_nonvacuous`); the form for
+  nonempty sets of a classical bound (Korte and Vygen, *Combinatorial
+  Optimization: Theory and Algorithms*; Schrijver, *Combinatorial
+  Optimization: Polyhedra and Efficiency*).
+- **Linearly recurrent words** (`LinearlyRecurrentWord.lean`): a word indexed
+  from zero is linearly recurrent with constant `L` when every factor of length
+  `n` starts within any `L·n` consecutive places (`LinearlyRecurrent`). It has
+  at most `L·n` factors of length `n` (`LinearlyRecurrent.ncard_factors_le`),
+  an eventual period of it is a period
+  (`LinearlyRecurrent.periodic_of_eventually`), and where it has no period,
+  `s(k + g) = s(k)` at `N` consecutive places forces `N < L(g + 1)`
+  (`LinearlyRecurrent.lt_of_period_stretch`); a word of period `g` is linearly
+  recurrent with constant `g` (`linearlyRecurrent_of_periodic`). The facts are
+  Durand, Host and Skau's (1999, Theorem 24), with other constants and
+  elementary proofs.
 
 ## The labels, and where each result stands in Lean
 
@@ -503,28 +543,28 @@ in existence; corrections are welcome as issues.
 | `Learning` | `DecisionListLearnable` | formalized | the 1-decision lists of Rivest are learnable from statistical queries by the covering method, at tolerance `ε/(4n + 2)` and `(2n + 1)·4n + 2` queries, with their statistical-query dimension bounded (Kearns 1998, §6.1; Rivest 1987) | — |
 | `Learning` | `ParityElimination` | formalized | the elimination learner misses at most `n` times over the parities on `n` bits (Blum 1998, §4) | `cslib-frontier`, the halving learner's `log₂` bound, which gives the same count for a learner of another kind |
 | `Learning` | `DualHelly` | formalized | a learner whose hypotheses lie in a class `H` misses at least `K − 1` times, `K` the dual Helly number of the concept class relative to `H` (Hanneke, Livni and Moran 2021, Remark 1, from the equivalence-query literature and Littlestone 1988) | — |
+| `Learning` | `VCDimensionOne` | formalized | a class of Vapnik–Chervonenkis dimension at most one with two members or more has a member alone on its side of a point, and a maximum one has from every member a step toward every other, its one-inclusion graph connected (the structure of these classes as initial segments of a tree ordering is Ben-David 2015, Theorem 4; the two statements are in the one-inclusion form, proved here without the tree ordering) | `cslib-frontier`, the one-inclusion graph's edge bound and orientation at every dimension, with no statement on connectivity or on maximum classes |
 | `Learning` | `BayesRedundancy` | formalized | the Bayes-mixture redundancy bound and the Hellinger–log inequality | — |
-| `AnytimeValid` | `Ville` | duplicated | Ville's inequality for non-negative supermartingales (Ville 1939) | `athanor-ai/pythia`, `RemyDegenne/entropy-mdp`, `Jiyuan-Tan/CausalSmith`, `atlas-lean`, `LMLExplore`; Freer for tree martingales; not in Mathlib |
+| `AnytimeValid` | `Ville` | duplicated | Ville's inequality for non-negative supermartingales (Ville 1939) | `athanor-ai/pythia`, `RemyDegenne/entropy-mdp`, `Jiyuan-Tan/CausalSmith`, `atlas-lean`, `LMLExplore`; Freer for tree martingales; `cslib-frontier` for e-processes over a family of null measures, later than this module (read 2026-12-21); not in Mathlib |
 | `ErgodicTheory` | `ErgodicTheory.Birkhoff.PointwiseBirkhoff` | ported | the pointwise ergodic theorem (Birkhoff 1931), vendored from [lua-vr/pointwise-birkhoff](https://github.com/lua-vr/pointwise-birkhoff) | that repository, `atlas-lean` and `marcmorningstar/lean4-ergodic-theory`; not in Mathlib, whose master has the maximal ergodic theorem |
 | `ErgodicTheory` | `MarkovHoeffding`, `MixingHoeffding` | formalized | Hoeffding's bound for a finite-state Markov chain under a spectral gap (Fan, Jiang and Sun 2021) | — |
 | `ErgodicTheory` | `DrivenColumns` | formalized | a finite system driven by an eventually periodic input is eventually periodic (Endrullis, Hendriks and Klop 2011) | — |
 | `ErgodicTheory` | `EdgePeriods` | formalized | the prefix periods of a triangular system over the two-element field are powers of two, staying or doubling with the width, the doubled half the complement (Rowland 2006, §2, at every right bijective rule; Gravner and Griffeath 2012, §2.3, at the edge automata, crediting their 2010 paper) | rule `30`'s edge in Rule30PrizeKit, later than this module |
-| `ErgodicTheory` | `LocalRuleColumns` | formalized | a local rule on the line: the columns between two eventually periodic columns are eventually periodic (Jen 1990, §3); rule `90` after `2^j` steps is the sum of the cells `2^j` away (Wolfram 1983), and any linear rule its own combination of the cells `2^j` away, the Frobenius identity in characteristic two (Martin, Odlyzko & Wolfram 1984, Eq. (A.4)), under which rule `60` reproduces every finite pattern (Amoroso & Cooper 1971); its column beside the single seed's center is not eventually periodic (Jen 1990, Proposition 2) | instances at rule `30` in Rule30PrizeKit and at rule `90`, from the single cell, in `lhallee/rule30-open`, both later than this module |
+| `ErgodicTheory` | `LocalRuleColumns` | formalized | a local rule on the line: the columns between two eventually periodic columns are eventually periodic (Jen 1990, §3); rule `90` after `2^j` steps is the sum of the cells `2^j` away (Wolfram 1983), and any linear rule its own combination of the cells `2^j` away, the Frobenius identity in characteristic two (Martin, Odlyzko & Wolfram 1984, Eq. (A.4)) and its form over `ZMod 3` at the cells `3^j` away, under which rule `60` reproduces every finite pattern (Amoroso & Cooper 1971); its column beside the single seed's center is not eventually periodic (Jen 1990, Proposition 2); at a rule injective in an end variable whose border on that side moves, at most one column is eventually periodic (Jen 1990, Proposition 3) | instances at rule `30` in Rule30PrizeKit and at rule `90`, from the single cell, in `lhallee/rule30-open`, both later than this module; the bound of one eventually periodic column was proved at rule `30` first, in Rule30PrizeKit from every configuration with a leftmost set cell and in `lhallee/rule30-open` in its adjacent form, and is stated here over the class |
 | `ErgodicTheory` | `Rule22Sparse` | formalized | rule `22` on a configuration supported in one coset of `4ℤ` is rule `90` at every even time, and from a single cell its row at time `2j` is `(x² + x⁻²)^j`, rule `90`'s row `j` with every distance doubled, and its row at time `2j + 1` is that row times `x⁻¹ + 1 + x` (Chan-López and Martín-Ruiz 2026, a preprint, whose induction step on the single-seed orbit is stated here on every such configuration); on a configuration clear at the odd cells two steps of rule `22` are rule `146` on the configuration read at the even cells (Gravner and Griffeath 2010, Lemma 3.1, proved there by a direct verification) | — |
 | `ErgodicTheory` | `Rule18Kinks` | formalized | one step of rule `18` never increases the number of kinks, the words `1 0^(2n) 1`, of a finitely supported configuration (Sabrié and Törmä 2023, §4, after Kůrka 2003; stated there on words, with the proof read off a figure, and proved here through an anchor of each image cell for every rule agreeing with rule `90` off adjacent cells that sends at most one of `011` and `110` to one) | — |
 | `ErgodicTheory` | `Rule18Annihilation` | formalized | the kinks of a finitely supported configuration have the parity of its support's width, kept by a step of rule `18`, and a configuration with no kink is of one parity; Jen's annihilation stated as a proposition, proved in `Rule18Lift` | Sabrié and Törmä (2023, §4) state the parity for stable words; no Lean statement was found |
 | `ErgodicTheory` | `Rule18Lift` | formalized | Jen's kink annihilation for rule `18` (Sabrié and Törmä 2023, §4, crediting Jen 1990), proved through the lift that inserts a clear cell into each kink, the map Jen (1990) calls `G`, which turns a step keeping the kink count into a step of rule `90`; the proof is not theirs | no published proof of the annihilation was found |
 | `ErgodicTheory` | `ElementaryRuleClasses` | formalized | the 256 elementary rules fall into 88 classes under reflection and complementation, of sizes one, two and four numbering 8, 36 and 44 (Li and Packard 1990; the numbering is Wolfram's, 1983) | the count of 88 in Rule30PrizeKit and `DigitalEuan/GLM`, later than this module, without the class sizes |
-| `ErgodicTheory` | `NumberConservation` | formalized | among the quiescent elementary rules exactly rules 170, 184, 204, 226 and 240 conserve the number of ones, and a rule with a flux conserves it (Boccara and Fukś 1998, 2002, there on cyclic configurations; here on finitely supported ones) | — |
-| `ErgodicTheory` | `PascalColumns` | formalized | rule `90` from a single cell is Pascal's triangle modulo two (Wolfram 1983), `C(a + b, a)` is odd exactly when `a` and `b` share no binary digit (Lucas 1878, at the prime two), and `C(3m, m)` is odd exactly when `m` has no two adjacent binary ones (a comment of entry A003714 of the OEIS) | Mathlib has Lucas's congruence and no statement at the prime two, nor the parity of `C(3m, m)`; Rule30PrizeKit has the prime-two criterion as digit inclusion, later than this module; Rocq has the rule-`60` form |
+| `ErgodicTheory` | `NumberConservation` | formalized | among the quiescent elementary rules exactly rules 170, 184, 204, 226 and 240 conserve the number of ones, and a rule with a flux conserves it (Boccara and Fukś 1998, 2002); and exactly the 46 rules below one of those five never increase it (Moreira, Boccara and Goles 2004; Boccara 2007); there on cyclic configurations, here on finitely supported ones | — |
+| `ErgodicTheory` | `PascalColumns` | formalized | rule `90` from a single cell is Pascal's triangle modulo two (Wolfram 1983), `C(a + b, a)` is odd exactly when `a` and `b` share no binary digit (Lucas 1878, at the prime two), and `C(3m, m)` is odd exactly when `m` has no two adjacent binary ones (a comment of entry A003714 of the OEIS) | Mathlib has Lucas's congruence and no statement at the prime two, nor the parity of `C(3m, m)`; Rule30PrizeKit has the prime-two criterion as digit inclusion, and `cslib-frontier` has it with the count of the odd entries, both later than this module (the frontier's read 2026-12-21); Rocq has the rule-`60` form |
 | `Realizability` | `Realizability`, `RealizabilityCCC`, `RealizabilityCoproduct`, `RealizabilitySubobject` | formalized | assemblies over Kleene's first algebra: Cartesian closed, finite coproducts, the finite fragment's subobject classifier (van Oosten 2008; Longley 1995) | lean-pool and Bauer: partial combinatory algebras; `TOTBWF/lean-rz`: an assembly class with identity and composition, no closure |
 | `ShannonInfo` | `FiniteInfoTheory` | duplicated | finite entropy, mutual and conditional mutual information, data processing, Fano (Shannon 1948; Cover and Thomas) | the PFR project's entropy API; `cslib-frontier`, over probability mass functions in bits, with the tight Fano bound; `atlas-lean`; not in Mathlib, which has Kullback–Leibler divergence |
 | `ShannonInfo` | `BitGuessing` | formalized | a message of `ln \|V\|` nats about `N` uniform bits lets guessers that read it and the earlier bits be right on at most `N/2 + √(N ln \|V\| / 2)` bits on average, by the chain rule for relative entropy and Pinsker's inequality; the bound for indexing with the string's other bits on one side as side information (Nayak 1999, Theorem 2.3, at every position; Bar-Yossef, Jayram, Krauthgamer and Kumar 2004, Lemma 2, at a uniform position with a window of preceding bits), here averaged over the positions with every earlier bit read, a form neither states | — |
 | `ShannonInfo` | `ChengCCC` | formalized | the necessity bound of Cheng (2026), Theorem 4 | — |
 | `Combinatorics` | `PropertyB` | formalized | a family of sets of at least two points, the sum of `2^(−n)` over their sizes `n` at most one half, has property B (Erdős 1963, Theorem 1) | not in Mathlib; Isabelle's Archive of Formal Proofs has the uniform form, for families of sets of one size |
-| `Combinatorics` | `BinomialSum` | formalized | the sum of the binomial coefficients `n choose i` over `i ≤ k` is at most `(e n / k)^k` for `1 ≤ k ≤ n`, a textbook bound | no statement of it was found in Mathlib at the pinned revision, by a search of its binomial bounds |
-| `Combinatorics` | `Kneser` | formalized | the `j`-fold form of Kneser's addition theorem (Kneser 1953; Tao and Vu, *Additive Combinatorics*, §5.2) | the two-set theorem is in `misc-yd` (Bakšys and Dillies), ported here as `Kneser/`, the `j`-fold form derived from it here |
-| `Combinatorics` | `Kneser.MulStab`, `Kneser.Kneser` | ported | Kneser's addition theorem and its strict form, with the stabilizer's lemmas (Kneser 1953; the proof of DeVos), from `misc-yd` at commit `f2f1d413`, statements unchanged and one proof step re-bulleted | `misc-yd` (Bakšys and Dillies), not built as a dependency for a linter warning |
+| `Combinatorics` | `LaminarFamily` | formalized | a laminar family of distinct nonempty subsets of an `n`-set has at most `2n − 1` members, a textbook bound (Korte and Vygen; Schrijver) | a search of Mathlib, `cslib` and `cslib-frontier` found no bound on a laminar family |
+| `Combinatorics` | `LinearlyRecurrentWord` | ported | a linearly recurrent word with constant `L` has at most `L·n` factors of length `n`, and with no period no stretch of period `g` as long as `L(g + 1)` (Durand, Host and Skau 1999, Theorem 24, with other constants) | Rule30PrizeKit's `equivalents` library, at Lean v4.35.0, has the notion over lists and the distance of two occurrences over two letters, and does not build at this toolchain (read 2026-12-27); the count of factors was not found in Lean |
 
 ## Where the proofs here differ from the literature's
 

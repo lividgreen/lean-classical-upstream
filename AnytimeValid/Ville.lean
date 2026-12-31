@@ -37,14 +37,15 @@ theorem ville_inequality [IsFiniteMeasure μ]
   have hfin : ∀ N, μ (A N) ≤ ENNReal.ofReal (μ[Z 0] / lam) := by
     intro N
     -- the coerced (ℕ∞-valued) capped hitting time
-    set τN : Ω → ℕ∞ := fun ω => (hittingBtwn Z (Set.Ici lam) 0 N ω : ℕ) with hτN
+    set τN : Ω → ℕ∞ := fun ω => (Function.hittingBtwn (Z · ω) (Set.Ici lam) 0 N : ℕ) with hτN
     have hπN : IsStoppingTime ℱ τN :=
-      hsuper.1.adapted.isStoppingTime_hittingBtwn measurableSet_Ici
+      hsuper.stronglyAdapted.adapted.isStoppingTime_hittingBtwn measurableSet_Ici
     -- STEP 1 (optional stopping): 𝔼[stoppedValue Z τ_N] ≤ 𝔼[Z 0].
     have h1 : μ[stoppedValue Z τN] ≤ μ[Z 0] := by
       have key := (hsuper.neg).expected_stoppedValue_mono (isStoppingTime_const ℱ 0) hπN
         (fun _ => zero_le) (fun ω => by
-          simp only [hτN]; exact Nat.cast_le.mpr (hittingBtwn_le (u := Z) ω))
+          simp only [hτN]
+          exact Nat.cast_le.mpr (Function.hittingBtwn_le (Z · ω) (Set.Ici lam) 0 N))
       have e2 : stoppedValue (-Z) τN = -stoppedValue Z τN := by
         funext ω; simp [stoppedValue, Pi.neg_apply]
       simp only [stoppedValue_const, e2, Pi.neg_apply, integral_neg] at key
@@ -74,7 +75,9 @@ theorem ville_inequality [IsFiniteMeasure μ]
         · rw [Set.indicator_of_notMem hω]; exact hnn _ _
       -- Integrate the pointwise bound.
       have hbdd : ∀ ω, τN ω ≤ (N : ℕ∞) :=
-        fun ω => by simp only [hτN]; exact_mod_cast hittingBtwn_le (u := Z) ω
+        fun ω => by
+          simp only [hτN]
+          exact_mod_cast Function.hittingBtwn_le (Z · ω) (Set.Ici lam) 0 N
       have hint_sv : Integrable (stoppedValue Z τN) μ := by
         have e2 : stoppedValue (-Z) τN = -stoppedValue Z τN := by
           funext ω; simp [stoppedValue, Pi.neg_apply]

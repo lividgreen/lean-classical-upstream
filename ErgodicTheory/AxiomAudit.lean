@@ -47,20 +47,45 @@ set_option linter.style.longLine false in
 #print axioms LocalRuleColumns.eventuallyPeriodic_column_between_nonvacuous
 
 set_option linter.style.longLine false in
+/-- info: 'LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective
+
+set_option linter.style.longLine false in
+/-- info: 'LocalRuleColumns.eventuallyPeriodic_column_unique_of_right_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LocalRuleColumns.eventuallyPeriodic_column_unique_of_right_injective
+
+set_option linter.style.longLine false in
+/-- info: 'LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective_nonvacuous
+
+set_option linter.style.longLine false in
+/-- info: 'LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective_guard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LocalRuleColumns.eventuallyPeriodic_column_unique_of_left_injective_guard
+
+set_option linter.style.longLine false in
 /-- info: 'LocalRuleColumns.iterate_two_pow_step_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LocalRuleColumns.iterate_two_pow_step_linear
+
+set_option linter.style.longLine false in
+/-- info: 'LocalRuleColumns.iterate_three_pow_step_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LocalRuleColumns.iterate_three_pow_step_linear
 
 set_option linter.style.longLine false in
 /-- info: 'LocalRuleColumns.iterate_two_pow_step90' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LocalRuleColumns.iterate_two_pow_step90
 
-/-- info: 'LocalRuleColumns.iterate_step_eq_zero_of_gt' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'LocalRuleColumns.iterate_step_eq_zero_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LocalRuleColumns.iterate_step_eq_zero_of_gt
 
-/-- info: 'LocalRuleColumns.iterate_step_eq_zero_of_lt' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'LocalRuleColumns.iterate_step_eq_zero_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LocalRuleColumns.iterate_step_eq_zero_of_lt
 
@@ -85,12 +110,12 @@ set_option linter.style.longLine false in
 #print axioms PascalColumns.step_rule90_single_pascal
 
 set_option linter.style.longLine false in
-/-- info: 'PascalColumns.step_rule90_single_eq_zero_of_odd' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'PascalColumns.step_rule90_single_eq_zero_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms PascalColumns.step_rule90_single_eq_zero_of_odd
 
 set_option linter.style.longLine false in
-/-- info: 'PascalColumns.step_rule90_single_eq_zero_of_lt_abs' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'PascalColumns.step_rule90_single_eq_zero_of_lt_abs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms PascalColumns.step_rule90_single_eq_zero_of_lt_abs
 
@@ -123,6 +148,36 @@ set_option linter.style.longLine false in
 /-- info: 'NumberConservation.conserves_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms NumberConservation.conserves_iff
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.ones_step_le_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.ones_step_le_of_le
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.ones_step_le_of_le_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.ones_step_le_of_le_nonvacuous
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.ones_step_cfg_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.ones_step_cfg_pairs
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.ones_step_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.ones_step_le_iff
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.le_conserving_iff_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.le_conserving_iff_mem
+
+set_option linter.style.longLine false in
+/-- info: 'NumberConservation.card_le_conserving' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms NumberConservation.card_le_conserving
 
 set_option linter.style.longLine false in
 /-- info: 'Rule22Sparse.step_rule22_eq_of_supportInCoset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -170,7 +225,7 @@ set_option linter.style.longLine false in
 #print axioms Rule22Sparse.iterate_step_rule22_odd_single
 
 set_option linter.style.longLine false in
-/-- info: 'Rule22Sparse.not_iterate_step_rule22_two_eq_rule90_off_coset' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Rule22Sparse.not_iterate_step_rule22_two_eq_rule90_off_coset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Rule22Sparse.not_iterate_step_rule22_two_eq_rule90_off_coset
 
@@ -185,7 +240,7 @@ set_option linter.style.longLine false in
 #print axioms Rule22Sparse.iterate_step_rule22_two_mul_reduction
 
 set_option linter.style.longLine false in
-/-- info: 'Rule22Sparse.not_iterate_step_rule22_two_reduction_off_even' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'Rule22Sparse.not_iterate_step_rule22_two_reduction_off_even' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Rule22Sparse.not_iterate_step_rule22_two_reduction_off_even
 
@@ -254,7 +309,7 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms Rule18Kinks.jenAnnihilation
 
-/-- info: 'EdgePeriods.iterate_eq_of_eq_below' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'EdgePeriods.iterate_eq_of_eq_below' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms EdgePeriods.iterate_eq_of_eq_below
 

@@ -10,11 +10,6 @@ This repository includes code derived from third-party Apache-2.0 work:
     Copyright (c) 2025 Oliver Butterley (and contributors).
     See ErgodicTheory/Birkhoff/LICENSE and the file header for details.
 
-  Combinatorics/Kneser/MulStab.lean, Combinatorics/Kneser/Kneser.lean
-    Ported from https://github.com/YaelDillies/misc-yd
-    Copyright (c) 2023 Mantas Bakšys, Yaël Dillies.
-    See Combinatorics/Kneser/LICENSE and the file headers for details.
-
 It builds against and pins:
   - Mathlib (Apache-2.0), via lake-manifest.json
   - FormalizedFormalLogic/Foundation (pinned revision; see lake-manifest.json)

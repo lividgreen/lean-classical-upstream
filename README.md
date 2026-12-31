@@ -56,7 +56,7 @@ theorem chaitin_true_unprovable :
 ```
 
 The rest — Levin's coding theorem, Ville's inequality, the pointwise ergodic
-theorem, Fano's inequality, Kneser's addition theorem and others — is proved in
+theorem, Fano's inequality and others — is proved in
 another Lean library too, and
 [RESULTS.md](RESULTS.md#the-labels-and-where-each-result-stands-in-lean) says
 where. If we missed a prior formalization, please open an issue: it changes a
@@ -75,7 +75,7 @@ Nine library roots, each importable on its own:
 | `ErgodicTheory` | the pointwise ergodic theorem, Hoeffding's bound for Markov chains, classical facts on the elementary cellular automata |
 | `ShannonInfo` | entropy and mutual information on finite types, data processing, Fano's inequality |
 | `Realizability` | assemblies over Kleene's first algebra |
-| `Combinatorics` | property B, Kneser's addition theorem |
+| `Combinatorics` | property B, laminar families, linearly recurrent words |
 | `CodeLayer` | the base: a self-delimiting serialization of `Nat.Partrec.Code`, binary Kraft bounds, a step-counting cost model |
 
 Only `ChaitinIncompleteness` needs Foundation, and only `Learning` and
@@ -86,7 +86,7 @@ Only `ChaitinIncompleteness` needs Foundation, and only `Learning` and
 
 - No `sorry`, `admit`, or `native_decide`; standard axioms only
   (`propext`, `Classical.choice`, `Quot.sound`).
-- 367 `#guard_msgs in #print axioms` guards assert each capstone's exact axiom
+- 381 `#guard_msgs in #print axioms` guards assert each capstone's exact axiom
   set, so `lake build` fails on any drift.
 - CI checks every declaration of every root against the checked-in
   `forgive.yml` with

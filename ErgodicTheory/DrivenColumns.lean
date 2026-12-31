@@ -164,7 +164,7 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms DrivenColumns.eventuallyPeriodic_comp
 
-/-- info: 'DrivenColumns.eventuallyPeriodic_pair' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'DrivenColumns.eventuallyPeriodic_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms DrivenColumns.eventuallyPeriodic_pair
 

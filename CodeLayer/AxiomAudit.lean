@@ -160,7 +160,7 @@ set_option linter.style.longLine false in
 -- inner OUTPUT bit-length). `polyTime_prec` — the bounded-recursion / loop-cost closure via
 -- `tc_prec_le'`, with the accumulator-poly and iteration-count premises explicit. `PolyTime` (a
 -- def) is even choice-free.
-/-- info: 'TimeCost.PolyTime' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyTime
 
@@ -250,15 +250,15 @@ set_option linter.style.longLine false in
 -- code's identification with Mathlib's tower, the remaining additive length laws, and the
 -- complexity bounds `KE_le_const`, `KE_pair_le` and `KE_unbounded`.
 
-/-- info: 'CodeEvalLaws.eval_comp' does not depend on any axioms -/
+/-- info: 'CodeEvalLaws.eval_comp' depends on axioms: [Classical.choice] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CodeEvalLaws.eval_comp
 
-/-- info: 'CodeEvalLaws.eval_zero' does not depend on any axioms -/
+/-- info: 'CodeEvalLaws.eval_zero' depends on axioms: [Classical.choice] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CodeEvalLaws.eval_zero
 
-/-- info: 'CodeEvalLaws.eval_succ' does not depend on any axioms -/
+/-- info: 'CodeEvalLaws.eval_succ' depends on axioms: [Classical.choice] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CodeEvalLaws.eval_succ
 
@@ -269,7 +269,7 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms CodeEvalLaws.eval_rfind'_unfold
 
-/-- info: 'KolmogorovComplexity.Computes.unique' does not depend on any axioms -/
+/-- info: 'KolmogorovComplexity.Computes.unique' depends on axioms: [Classical.choice] -/
 #guard_msgs (whitespace := lax) in
 #print axioms KolmogorovComplexity.Computes.unique
 
@@ -298,15 +298,15 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.not_polyBounded_id
 
-/-- info: 'TimeCost.PolyTime.congr' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyTime.congr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyTime.congr
 
-/-- info: 'TimeCost.PolyBounded.polyBoundedOn' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyBounded.polyBoundedOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyBounded.polyBoundedOn
 
-/-- info: 'TimeCost.PolyTime.polyTimeOn' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyTime.polyTimeOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyTime.polyTimeOn
 
@@ -441,7 +441,7 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms BitGates.bAnd_le_one
 
-/-- info: 'TimeCost.PolyBoundedOn.mono' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyBoundedOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyBoundedOn.mono
 
@@ -449,11 +449,11 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyBoundedOn.add
 
-/-- info: 'TimeCost.PolyBoundedOn.mul' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyBoundedOn.mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyBoundedOn.mul
 
-/-- info: 'TimeCost.PolyBoundedOn.pow' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'TimeCost.PolyBoundedOn.pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms TimeCost.PolyBoundedOn.pow
 

@@ -207,14 +207,14 @@ def inr (A B : Asm) : B ⟶ coprodAsm A B := ⟨Sum.inr, inrCode, tracks_inr A B
 
 /-- The copairing (mediating) morphism `[f, g] : A ⊕ B ⟶ C`. -/
 noncomputable def copair {A B C : Asm} (f : A ⟶ C) (g : B ⟶ C) : coprodAsm A B ⟶ C :=
-  ⟨Sum.elim f.1 g.1, copairCode f.2.choose g.2.choose,
-    tracks_copair f.2.choose_spec g.2.choose_spec⟩
+  ⟨Sum.elim f.val g.val, copairCode f.property.choose g.property.choose,
+    tracks_copair f.property.choose_spec g.property.choose_spec⟩
 
-@[simp] private theorem inl_apply (A B : Asm) (a : A.carrier) : (inl A B).1 a = Sum.inl a := rfl
-@[simp] private theorem inr_apply (A B : Asm) (b : B.carrier) : (inr A B).1 b = Sum.inr b := rfl
+@[simp] private theorem inl_apply (A B : Asm) (a : A.carrier) : (inl A B).val a = Sum.inl a := rfl
+@[simp] private theorem inr_apply (A B : Asm) (b : B.carrier) : (inr A B).val b = Sum.inr b := rfl
 @[simp] private theorem copair_apply {A B C : Asm} (f : A ⟶ C) (g : B ⟶ C)
     (x : A.carrier ⊕ B.carrier) :
-    (copair f g).1 x = Sum.elim f.1 g.1 x := rfl
+    (copair f g).val x = Sum.elim f.val g.val x := rfl
 
 /-- **The copairing universal property (finite coproduct on the genuine carrier).** For every pair
 `f : A ⟶ C`, `g : B ⟶ C` there is a *unique* realized morphism `u : A ⊕ B ⟶ C` with
@@ -223,7 +223,7 @@ extensional (morphism equality in `Asm` is function equality, the realizer exist
 quantified), by cases on `Sum`. -/
 theorem coprod_universal {A B C : Asm} (f : A ⟶ C) (g : B ⟶ C) :
     ∃! u : coprodAsm A B ⟶ C,
-      (∀ a, u.1 (Sum.inl a) = f.1 a) ∧ (∀ b, u.1 (Sum.inr b) = g.1 b) := by
+      (∀ a, u.val (Sum.inl a) = f.val a) ∧ (∀ b, u.val (Sum.inr b) = g.val b) := by
   refine ⟨copair f g, ⟨fun _ => rfl, fun _ => rfl⟩, ?_⟩
   intro t ht
   apply Subtype.ext

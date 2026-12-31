@@ -71,7 +71,7 @@ noncomputable def globalElt (A : Asm) (a : A.carrier) : terminalAsm ⟶ A :=
       (A.realized a).choose_spec⟩⟩
 
 @[simp] private theorem globalElt_apply (A : Asm) (a : A.carrier) (x : terminalAsm.carrier) :
-    (globalElt A a).1 x = a := rfl
+    (globalElt A a).val x = a := rfl
 
 /-! ### The classifier object `Bool = 𝟙 ⊕ 𝟙` -/
 
@@ -108,8 +108,8 @@ instance : Fintype boolAsm.carrier := Fintype.ofEquiv Bool boolEquiv.symm
 realizes `⟨a, h⟩` exactly when it realizes `a` in `A` (encoding inherited from `A`). -/
 def subAsm (A : Asm) (P : A.carrier → Prop) : Asm where
   carrier := { a : A.carrier // P a }
-  realizes n x := A.realizes n x.1
-  realized x := A.realized x.1
+  realizes n x := A.realizes n x.val
+  realized x := A.realized x.val
 
 /-- The inclusion `{ a : A | P a } ↪ A` is realized by the identity program (`idCode`): the
 comprehension subobject shares `A`'s encodings, so its inclusion costs no capacity. -/
@@ -117,23 +117,23 @@ def subIncl (A : Asm) (P : A.carrier → Prop) : subAsm A P ⟶ A :=
   ⟨Subtype.val, idCode, fun x n hn => ⟨n, by rw [ap_idCode]; exact Part.mem_some n, hn⟩⟩
 
 @[simp] private theorem subIncl_apply (A : Asm) (P : A.carrier → Prop) (x : { a // P a }) :
-    (subIncl A P).1 x = x.1 := rfl
+    (subIncl A P).val x = x.val := rfl
 
 /-- **Factorization through a comprehension subobject.** A morphism `u : C ⟶ A` whose image lands in
 `{ a : A | P a }` factors *uniquely* through the inclusion, and the factor carries `u`'s own
 realizer (shared encodings) — so no finiteness on `C` is needed. This is the shared core of the
 classifier and equalizer universal properties. -/
 theorem subAsm_factor {A : Asm} (P : A.carrier → Prop) {C : Asm} (u : C ⟶ A)
-    (hP : ∀ c, P (u.1 c)) :
+    (hP : ∀ c, P (u.val c)) :
     ∃! v : C ⟶ subAsm A P, v ≫ subIncl A P = u := by
-  refine ⟨⟨fun c => ⟨u.1 c, hP c⟩, u.2.choose, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨fun c => ⟨u.val c, hP c⟩, u.property.choose, ?_⟩, ?_, ?_⟩
   · intro c n hn
-    obtain ⟨m, hm, hu⟩ := u.2.choose_spec c n hn
+    obtain ⟨m, hm, hu⟩ := u.property.choose_spec c n hn
     exact ⟨m, hm, hu⟩
   · apply Subtype.ext; funext c; rfl
   · intro v' hv'
     apply Subtype.ext; funext c; apply Subtype.ext
-    exact congrArg (fun m => m.1 c) hv'
+    exact congrArg (fun m => m.val c) hv'
 
 /-! ### Finite objects: every function out of them is a morphism -/
 
@@ -170,11 +170,11 @@ def chi (A : Asm) (P : A.carrier → Prop) [DecidablePred P] (hA : AllTrackable 
 
 @[simp] private theorem chi_apply (A : Asm) (P : A.carrier → Prop) [DecidablePred P]
     (hA : AllTrackable A)
-    (a : A.carrier) : (chi A P hA).1 a = charFn P a := rfl
+    (a : A.carrier) : (chi A P hA).val a = charFn P a := rfl
 
 /-- Two morphisms out of the terminal object agree iff they agree at the single point. -/
 private theorem hom_from_terminal_ext {B : Asm} (p q : terminalAsm ⟶ B)
-    (h : p.1 PUnit.unit = q.1 PUnit.unit) : p = q := by
+    (h : p.val PUnit.unit = q.val PUnit.unit) : p = q := by
   apply Subtype.ext; funext x
   cases x
   exact h
@@ -184,8 +184,8 @@ private theorem hom_from_terminal_ext {B : Asm} (p q : terminalAsm ⟶ B)
 theorem chi_comp_subIncl (A : Asm) (P : A.carrier → Prop) [DecidablePred P] (hA : AllTrackable A) :
     subIncl A P ≫ chi A P hA = toTerminal (subAsm A P) ≫ tru := by
   apply Subtype.ext; funext x
-  change charFn P x.1 = Sum.inl PUnit.unit
-  exact (charFn_eq_true_iff P x.1).mpr x.2
+  change charFn P x.val = Sum.inl PUnit.unit
+  exact (charFn_eq_true_iff P x.val).mpr x.property
 
 /-- **The classifier universal property (pullback).** For every `u : C ⟶ A`, the outer square with
 `true` commutes — `u ≫ χ_P = ! ≫ true` — **iff** `u` factors (uniquely) through the comprehension
@@ -198,20 +198,20 @@ theorem classifier_universal (A : Asm) (P : A.carrier → Prop) [DecidablePred P
       ∃! v : C ⟶ subAsm A P, v ≫ subIncl A P = u := by
   constructor
   · intro hsq
-    have hP : ∀ c, P (u.1 c) := by
+    have hP : ∀ c, P (u.val c) := by
       intro c
-      have hc : charFn P (u.1 c) = Sum.inl PUnit.unit := congrArg (fun m => m.1 c) hsq
-      exact (charFn_eq_true_iff P (u.1 c)).mp hc
+      have hc : charFn P (u.val c) = Sum.inl PUnit.unit := congrArg (fun m => m.val c) hsq
+      exact (charFn_eq_true_iff P (u.val c)).mp hc
     exact subAsm_factor P u hP
   · rintro ⟨v, hv, -⟩
-    have hP : ∀ c, P (u.1 c) := by
+    have hP : ∀ c, P (u.val c) := by
       intro c
-      have hval : (v.1 c).1 = u.1 c := congrArg (fun m => m.1 c) hv
-      have := (v.1 c).2
+      have hval : (v.val c).val = u.val c := congrArg (fun m => m.val c) hv
+      have := (v.val c).property
       rwa [hval] at this
     apply Subtype.ext; funext c
-    change charFn P (u.1 c) = Sum.inl PUnit.unit
-    exact (charFn_eq_true_iff P (u.1 c)).mpr (hP c)
+    change charFn P (u.val c) = Sum.inl PUnit.unit
+    exact (charFn_eq_true_iff P (u.val c)).mpr (hP c)
 
 /-- **Uniqueness of the classifying map**: any `χ' : A ⟶ Bool` making the same square a
 pullback of the same comprehension subobject equals `χ_P`. Global elements (constant morphisms out
@@ -223,33 +223,33 @@ theorem chi_unique (A : Asm) (P : A.carrier → Prop) [DecidablePred P] (hA : Al
       u ≫ χ' = toTerminal C ≫ tru ↔ ∃! v : C ⟶ subAsm A P, v ≫ subIncl A P = u) :
     χ' = chi A P hA := by
   apply Subtype.ext; funext a
-  change χ'.1 a = charFn P a
+  change χ'.val a = charFn P a
   -- Claim A: the square at the point `a` is equivalent to `χ' a = true`.
-  have hA_sq : (globalElt A a ≫ χ' = toTerminal terminalAsm ≫ tru) ↔ χ'.1 a = Sum.inl PUnit.unit :=
-      by
+  have hA_sq :
+      (globalElt A a ≫ χ' = toTerminal terminalAsm ≫ tru) ↔ χ'.val a = Sum.inl PUnit.unit := by
     constructor
-    · intro heq; exact congrArg (fun m => m.1 PUnit.unit) heq
+    · intro heq; exact congrArg (fun m => m.val PUnit.unit) heq
     · intro heq; exact hom_from_terminal_ext _ _ heq
   -- Claim B: the pullback condition at the point `a` is equivalent to `P a`.
   have hB : (∃! v : terminalAsm ⟶ subAsm A P, v ≫ subIncl A P = globalElt A a) ↔ P a := by
     constructor
     · rintro ⟨v, hv, -⟩
-      have hval : (v.1 PUnit.unit).1 = a := congrArg (fun m => m.1 PUnit.unit) hv
-      have hPv := (v.1 PUnit.unit).2
+      have hval : (v.val PUnit.unit).val = a := congrArg (fun m => m.val PUnit.unit) hv
+      have hPv := (v.val PUnit.unit).property
       rwa [hval] at hPv
     · intro hPa
       refine ⟨globalElt (subAsm A P) ⟨a, hPa⟩, hom_from_terminal_ext _ _ rfl, ?_⟩
       intro v' hv'
       apply hom_from_terminal_ext
       apply Subtype.ext
-      exact congrArg (fun m => m.1 PUnit.unit) hv'
-  have hkey : χ'.1 a = Sum.inl PUnit.unit ↔ P a := by
+      exact congrArg (fun m => m.val PUnit.unit) hv'
+  have hkey : χ'.val a = Sum.inl PUnit.unit ↔ P a := by
     rw [← hA_sq, hχ' (globalElt A a)]; exact hB
   by_cases hPa : P a
   · rw [(charFn_eq_true_iff P a).mpr hPa]; exact hkey.mpr hPa
   · have h2 : charFn P a = Sum.inr PUnit.unit := by unfold charFn; exact ite_eq_right hPa
     rw [h2]
-    rcases boolAsm_eq_or (χ'.1 a) with h | h
+    rcases boolAsm_eq_or (χ'.val a) with h | h
     · exact absurd ((hkey.mp h)) hPa
     · exact h
 
@@ -258,10 +258,10 @@ theorem chi_unique (A : Asm) (P : A.carrier → Prop) [DecidablePred P] (hA : Al
 /-- The **equalizer** of `f, g : A ⟶ B` as a comprehension subobject `{ a : A | f a = g a }`
 (equality of encodings is decidable on finite objects, so equalizers are comprehension subobjects,
 fitting wherever `A` does). -/
-def eqAsm {A B : Asm} (f g : A ⟶ B) : Asm := subAsm A (fun a => f.1 a = g.1 a)
+def eqAsm {A B : Asm} (f g : A ⟶ B) : Asm := subAsm A (fun a => f.val a = g.val a)
 
 /-- The equalizer inclusion `Eq(f,g) ↪ A`. -/
-def eqIncl {A B : Asm} (f g : A ⟶ B) : eqAsm f g ⟶ A := subIncl A (fun a => f.1 a = g.1 a)
+def eqIncl {A B : Asm} (f g : A ⟶ B) : eqAsm f g ⟶ A := subIncl A (fun a => f.val a = g.val a)
 
 /-- **The equalizer universal property (fork).** `u : C ⟶ A` coequalizes `f` and `g` —
 `u ≫ f = u ≫ g` — **iff** it factors (uniquely) through the equalizer. No finiteness on `C`: the
@@ -270,11 +270,11 @@ theorem equalizer_universal {A B : Asm} (f g : A ⟶ B) {C : Asm} (u : C ⟶ A) 
     u ≫ f = u ≫ g ↔ ∃! v : C ⟶ eqAsm f g, v ≫ eqIncl f g = u := by
   constructor
   · intro hu
-    exact subAsm_factor (fun a => f.1 a = g.1 a) u (fun c => congrArg (fun m => m.1 c) hu)
+    exact subAsm_factor (fun a => f.val a = g.val a) u (fun c => congrArg (fun m => m.val c) hu)
   · rintro ⟨v, hv, -⟩
-    have hu : ∀ c, u.1 c = (v.1 c).1 := fun c => (congrArg (fun m => m.1 c) hv).symm
+    have hu : ∀ c, u.val c = (v.val c).val := fun c => (congrArg (fun m => m.val c) hv).symm
     apply Subtype.ext; funext c
-    change f.1 (u.1 c) = g.1 (u.1 c)
-    rw [hu c]; exact (v.1 c).2
+    change f.val (u.val c) = g.val (u.val c)
+    rw [hu c]; exact (v.val c).property
 
 end RealizabilitySubobject

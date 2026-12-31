@@ -218,10 +218,6 @@ private theorem firingCountBefore_lt_of_fires {μ : ℕ → ℝ}
 private theorem primrec_pow' : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) :=
   Primrec₂.unpaired'.1 Nat.Primrec.pow
 
-set_option maxHeartbeats 1000000 in
--- `Computable₂.comp` over this nested `ℕ × ℕ × ℕ` shape is heavy to elaborate; the default 200k
--- heartbeats is short (mirrors the Berry-search elaboration in
--- `ChaitinIncompleteness/ChaitinIncompleteness.lean`).
 private theorem computable_crossed_bool (ha_comp : Computable₂ a) :
     Computable fun p : ℕ × ℕ × ℕ => decide (Crossed a p.1 p.2.1 p.2.2) := by
   have hpow_t : Primrec fun p : ℕ × ℕ × ℕ => (2 : ℕ) ^ p.2.1 :=
@@ -234,8 +230,6 @@ private theorem computable_crossed_bool (ha_comp : Computable₂ a) :
     Primrec.nat_mul.to_comp.comp hpow_k.to_comp hat
   exact Primrec.nat_lt.decide.to_comp.comp hpow_t.to_comp hrhs
 
-set_option maxHeartbeats 1000000 in
--- Same reason as `computable_crossed_bool` above.
 private theorem computable₂_firesAt (ha_comp : Computable₂ a) : Computable₂ (firesAt a) := by
   have ht : Primrec fun p : ℕ × ℕ => (Nat.unpair p.2).1 :=
     Primrec.fst.comp (Primrec.unpair.comp Primrec.snd)

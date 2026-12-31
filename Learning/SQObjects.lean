@@ -297,7 +297,7 @@ lemma chi_add_single (S : Finset (Fin n)) (i : Fin n) (x : Fin n → ZMod 2) :
 preserves the sum over the whole cube, so `∑ = −∑`. -/
 lemma sum_chi_eq_zero (S : Finset (Fin n)) (hS : S ≠ ∅) :
     ∑ x : Fin n → ZMod 2, χ S x = 0 := by
-  obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+  obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hS
   have key : ∀ x, χ S (x + Pi.single i 1) = -χ S x := by
     intro x; rw [chi_add_single, ite_eq_left hi]
   set T := ∑ x : Fin n → ZMod 2, χ S x with hT
@@ -318,7 +318,7 @@ coordinate-`i` translation negates exactly one factor, so `∑ = −∑ = 0`. -/
 private lemma sum_chi_mul_eq_zero (φ S : Finset (Fin n)) (h : φ ≠ S) :
     ∑ x : Fin n → ZMod 2, χ φ x * χ S x = 0 := by
   have hne : (symmDiff φ S).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, ne_eq, ← Finset.bot_eq_empty, symmDiff_eq_bot]
+    rw [← Finset.ne_empty_iff_nonempty, ne_eq, ← Finset.bot_eq_empty, symmDiff_eq_bot]
     exact h
   obtain ⟨i, hi⟩ := hne
   rw [Finset.mem_symmDiff] at hi

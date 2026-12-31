@@ -96,7 +96,7 @@ functions (the realizer existentially witnessed). A genuine
 instance : Category Assembly where
   Hom A B := { f : A.carrier → B.carrier // Realizes f }
   id A := ⟨id, realizes_id A⟩
-  comp f g := ⟨g.1 ∘ f.1, realizes_comp g.2 f.2⟩
+  comp f g := ⟨g.val ∘ f.val, realizes_comp g.property f.property⟩
   id_comp _ := rfl
   comp_id _ := rfl
   assoc _ _ _ := rfl

@@ -132,9 +132,6 @@ theorem card_K_bitlen_le (L : ℕ) : {s : ℕ | K_bitlen s ≤ L}.ncard ≤ 2 ^ 
 
 /-! ## `KB` is not computable -/
 
-set_option maxHeartbeats 400000 in
--- the `Computable`-instance bridge through `KB` composed with the Berry predicate is
--- instance-heavy in this imported environment; the default 200k heartbeats is just short.
 /-- **`KB` is not computable.** Were it computable, the partial map `f n := Nat.rfind (fun s =>
 decide (n < KB s))` would be `Partrec` (the search predicate is computable in `(n, s)`); at each
 `n`, `KB_unbounded` puts a witness in `f n`'s domain (no totality step, unlike `KP_not_computable`'s

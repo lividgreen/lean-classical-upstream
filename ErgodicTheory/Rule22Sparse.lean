@@ -62,12 +62,14 @@ private theorem rule22_eq_sum_of_atMostOne (a b c : ZMod 2) (hab : a ≠ 0 → b
     (hac : a ≠ 0 → c = 0) (hbc : b ≠ 0 → c = 0) : rule22 a b c = a + b + c := by
   revert a b c; decide
 
-set_option synthInstance.maxSize 1000 in
 private theorem rule22_two_step_of_coset (u v w p q : ZMod 2) (huv : u ≠ 0 → v = 0)
     (huw : u ≠ 0 → w = 0) (hup : u ≠ 0 → p = 0) (hvw : v ≠ 0 → w = 0) (hvp : v ≠ 0 → p = 0)
     (hvq : v ≠ 0 → q = 0) (hwp : w ≠ 0 → p = 0) (hwq : w ≠ 0 → q = 0) (hpq : p ≠ 0 → q = 0) :
     rule22 (u + v + w) (v + w + p) (w + p + q) = u + q := by
-  revert u v w p q; decide
+  have h : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+  rcases h u with rfl | rfl <;> rcases h v with rfl | rfl <;> rcases h w with rfl | rfl <;>
+    rcases h p with rfl | rfl <;> rcases h q with rfl | rfl <;>
+    first | decide | simp_all
 
 /-- On a configuration supported in one coset of `4ℤ`, one step of rule `22` reads the sum of the
 three cells of the window. -/

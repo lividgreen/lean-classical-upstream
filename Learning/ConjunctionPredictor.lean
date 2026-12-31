@@ -607,7 +607,6 @@ theorem tc_forced_raw (inst x : ℕ) (hw : WFBits inst) (hqx : IsList x (readK i
 def ForcedWF (p : ℕ) : Prop :=
   WFBits p.unpair.1 ∧ IsList p.unpair.2 (readK p.unpair.1) ∧ ∀ j, headL (peel p.unpair.2 j) ≤ 1
 
-set_option maxRecDepth 4000 in
 /-- **`polyTime_forced`.** The two-consistency-call forced-symbol predictor is poly-time on the
 well-formed domain: `cForced` computes it, its native cost is `PolyBoundedOn` (via `tc_forced_raw`
 and `polyTime_conj_solve`'s own poly-bit closure applied twice), and its output is a bit pair,
@@ -635,8 +634,8 @@ theorem polyTime_forced : PolyTimeOn ForcedWF (fun p => forcedVal p.unpair.1 p.u
       have h1 : (16 * readK n + 1501) * (readM n + 1) ≤ (1517 * (S + 1)) * (readM n + 1) :=
         Nat.mul_le_mul_right _ hA
       have h2 : (1517 * (S + 1)) * (readM n + 1) ≤ (1517 * (S + 1)) * (S + 1) :=
-        Nat.mul_le_mul_left _ (by omega)
-      omega
+        Nat.mul_le_mul_left _ hm1
+      exact le_trans h1 h2
     have hC : 2 * ((16 * readK n + 1501) * (readM n + 1)) + 16 * readK n + 2001
         ≤ 5100 * (S + 1) ^ 2 := by nlinarith [hB]
     have hD : (2 * ((16 * readK n + 1501) * (readM n + 1)) + 16 * readK n + 2001) * readK n
@@ -644,8 +643,8 @@ theorem polyTime_forced : PolyTimeOn ForcedWF (fun p => forcedVal p.unpair.1 p.u
       have h1 : (2 * ((16 * readK n + 1501) * (readM n + 1)) + 16 * readK n + 2001) * readK n
           ≤ (5100 * (S + 1) ^ 2) * readK n := Nat.mul_le_mul_right _ hC
       have h2 : (5100 * (S + 1) ^ 2) * readK n ≤ (5100 * (S + 1) ^ 2) * (S + 1) :=
-        Nat.mul_le_mul_left _ (by omega)
-      omega
+        Nat.mul_le_mul_left _ (le_trans (Nat.le_succ _) hk1)
+      exact le_trans h1 h2
     have hE : ((2 * ((16 * readK n + 1501) * (readM n + 1)) + 16 * readK n + 2001) * readK n
           + 1200) + 1 ≤ 6000 * (S + 1) ^ 3 := by nlinarith [hD]
     have hF : (((2 * ((16 * readK n + 1501) * (readM n + 1)) + 16 * readK n + 2001) * readK n
@@ -655,8 +654,8 @@ theorem polyTime_forced : PolyTimeOn ForcedWF (fun p => forcedVal p.unpair.1 p.u
             + 1200) + 1) * (readM n + 1)
           ≤ (6000 * (S + 1) ^ 3) * (readM n + 1) := Nat.mul_le_mul_right _ hE
       have h2 : (6000 * (S + 1) ^ 3) * (readM n + 1) ≤ (6000 * (S + 1) ^ 3) * (S + 1) :=
-        Nat.mul_le_mul_left _ (by omega)
-      omega
+        Nat.mul_le_mul_left _ hm1
+      exact le_trans h1 h2
     have hpow : (S + 1) ^ 3 * (S + 1) = (S + 1) ^ 4 := by ring
     nlinarith [hraw, hF, hpow]
   · refine ⟨3, 0, fun p _ => ?_⟩

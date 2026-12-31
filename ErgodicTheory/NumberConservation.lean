@@ -42,6 +42,17 @@ telescopes to the sum of the values and two boundary fluxes, both `J 0 0`.
   Hattori and Takesue (1991), and the flux form used here is equivalent to that sum at three
   inputs. The setting here is the finitely supported configurations of the line.
 * `exists_isFlux_iff` — at a quiescent number, a flux exists exactly at the five.
+* `ones_step_le_of_le` — a rule below a rule with a flux is **non-increasing**: it never
+  increases the number of ones; `ones_step_le_of_le_nonvacuous` meets its hypotheses at once.
+* `ones_step_le_iff` — **among the quiescent elementary rules, the non-increasing ones are exactly
+  those below one of the five**, by the images of the four configurations `1`, `11`, `101` and
+  `11011` (`ones_step_cfg_pairs` for the last). That every non-increasing elementary rule is
+  dominated by a number-conserving one is stated in Moreira, Boccara and Goles (2004), §5.2, on
+  cyclic configurations; the setting here is the finitely supported configurations of the line,
+  where the zero-preserving rules are meant.
+* `le_conserving_iff_mem`, `card_le_conserving` — the `46` numbers below one of the five, listed
+  in the first appendix of Boccara (2007), "Eventually number-conserving cellular automata", there
+  on cyclic configurations.
 -/
 
 @[expose] public section
@@ -287,6 +298,132 @@ theorem ones_step_cfg_three {f : ZMod 2 → ZMod 2 → ZMod 2 → ZMod 2} (hq : 
   rw [ones_step_cfg hq {0, 1, 2} (by decide)]
   simp [Finset.sum_insert, cfg]
   omega
+
+/-- **A rule below a rule with a flux is non-increasing**: if `f` takes a value at most that of
+`h` at each triple and `h` has a flux, then `f` never increases the number of ones of a finitely
+supported configuration. -/
+theorem ones_step_le_of_le {f h : ZMod 2 → ZMod 2 → ZMod 2 → ZMod 2} {J : ZMod 2 → ZMod 2 → ℤ}
+    (hle : ∀ a b c, (f a b c).val ≤ (h a b c).val) (hJ : IsFlux h J)
+    (x : ℤ → ZMod 2) (hx : (Function.support x).Finite) :
+    ones (LocalRuleColumns.step f x) ≤ ones x := by
+  obtain ⟨hfin, heq⟩ := ones_step_of_isFlux hJ x hx
+  rw [← heq]
+  refine Set.ncard_le_ncard (fun i hi => ?_) hfin
+  rw [Function.mem_support] at hi ⊢
+  intro h0
+  apply hi
+  have := hle (x (i - 1)) (x i) (x (i + 1))
+  simp only [LocalRuleColumns.step] at h0 ⊢
+  rw [h0, ZMod.val_zero, Nat.le_zero] at this
+  exact (ZMod.val_eq_zero _).1 this
+
+/-- **`ones_step_le_of_le` is not vacuous**: rule `162` lies below rule `170`, which has a flux,
+and on the configuration reading `1` at the cells `0` and `1` the number of ones strictly
+drops. -/
+theorem ones_step_le_of_le_nonvacuous :
+    (∀ a b c, (elementaryRule 162 a b c).val ≤ (elementaryRule 170 a b c).val) ∧
+      IsFlux (elementaryRule 170) (fluxOf (-1) 0 (-1)) ∧
+        (Function.support (cfg {0, 1})).Finite ∧
+          ones (LocalRuleColumns.step (elementaryRule 162) (cfg {0, 1})) < ones (cfg {0, 1}) := by
+  have hq : elementaryRule 162 0 0 0 = 0 := by decide +kernel
+  refine ⟨by decide +kernel, isFlux_170,
+    (Finset.finite_toSet {0, 1}).subset fun i hi => ?_, ?_⟩
+  · by_contra hn
+    exact hi (by simp [cfg, show i ∉ ({0, 1} : Finset ℤ) from hn])
+  · rw [ones_step_cfg_two hq, ones_cfg]
+    decide +kernel
+
+/-- The image of the configuration `11011` at a quiescent rule has this number of ones; each value
+is read in `ℕ`. -/
+theorem ones_step_cfg_pairs {f : ZMod 2 → ZMod 2 → ZMod 2 → ZMod 2} (hq : f 0 0 0 = 0) :
+    ones (LocalRuleColumns.step f (cfg {0, 1, 3, 4})) =
+      (f 0 0 1).val + (f 0 1 1).val + (f 1 1 0).val + (f 1 0 1).val + (f 0 1 1).val
+        + (f 1 1 0).val + (f 1 0 0).val := by
+  rw [ones_eq_sum _ ({-1, 0, 1, 2, 3, 4, 5} : Finset ℤ)]
+  · simp [Finset.sum_insert, LocalRuleColumns.step, cfg]
+    omega
+  · intro i hi
+    by_contra hn
+    apply hi
+    have hz : ∀ j : ℤ, (j < 0 ∨ 4 < j) → cfg {0, 1, 3, 4} j = 0 := fun j hj => by
+      have : j ∉ ({0, 1, 3, 4} : Finset ℤ) := by
+        simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+      simp [cfg, this]
+    have hi' : i < -1 ∨ 5 < i := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hn; omega
+    simp only [LocalRuleColumns.step]
+    rw [hz _ (by omega), hz _ (by omega), hz _ (by omega)]
+    exact hq
+
+/-- The decision behind `ones_step_le_iff`: a quiescent number at which the four configurations
+show no increase lies below one of the five. -/
+private theorem exists_le_of_counts (n : Fin 256) (hq : elementaryRule n 0 0 0 = 0)
+    (h1 : (elementaryRule n 0 0 1).val + (elementaryRule n 0 1 0).val
+      + (elementaryRule n 1 0 0).val ≤ 1)
+    (h2 : (elementaryRule n 0 0 1).val + (elementaryRule n 0 1 1).val
+      + (elementaryRule n 1 1 0).val + (elementaryRule n 1 0 0).val ≤ 2)
+    (h3 : (elementaryRule n 0 0 1).val + (elementaryRule n 0 1 0).val
+      + (elementaryRule n 1 0 1).val + (elementaryRule n 0 1 0).val
+      + (elementaryRule n 1 0 0).val ≤ 2)
+    (h4 : (elementaryRule n 0 0 1).val + (elementaryRule n 0 1 1).val
+      + (elementaryRule n 1 1 0).val + (elementaryRule n 1 0 1).val
+      + (elementaryRule n 0 1 1).val + (elementaryRule n 1 1 0).val
+      + (elementaryRule n 1 0 0).val ≤ 4) :
+    ∃ m ∈ ({170, 184, 204, 226, 240} : Finset (Fin 256)),
+      ∀ a b c, (elementaryRule n a b c).val ≤ (elementaryRule m a b c).val := by
+  revert n
+  decide +kernel
+
+/-- **Among the quiescent elementary rules, the non-increasing ones are exactly those below a
+number-conserving one**: a rule never increases the number of ones of a finitely supported
+configuration exactly when it lies below one of the rules `170`, `184`, `204`, `226` and `240`.
+That every non-increasing elementary rule is dominated by a number-conserving one is stated in
+Moreira, Boccara and Goles (2004), §5.2, on cyclic configurations; the setting here is the
+finitely supported configurations of the line, where the zero-preserving rules are meant. -/
+theorem ones_step_le_iff (n : Fin 256) (hq : elementaryRule n 0 0 0 = 0) :
+    (∀ x : ℤ → ZMod 2, (Function.support x).Finite →
+        ones (LocalRuleColumns.step (elementaryRule n) x) ≤ ones x)
+      ↔ ∃ m ∈ ({170, 184, 204, 226, 240} : Finset (Fin 256)),
+        ∀ a b c, (elementaryRule n a b c).val ≤ (elementaryRule m a b c).val := by
+  constructor
+  · intro h
+    have hfin : ∀ S : Finset ℤ, (Function.support (cfg S)).Finite := fun S =>
+      S.finite_toSet.subset fun i hi => by
+        by_contra hn
+        exact hi (by simp [cfg, show i ∉ S from hn])
+    have e1 := h _ (hfin {0})
+    have e2 := h _ (hfin {0, 1})
+    have e3 := h _ (hfin {0, 2})
+    have e4 := h _ (hfin {0, 1, 3, 4})
+    rw [ones_step_cfg_one hq, ones_cfg] at e1
+    rw [ones_step_cfg_two hq, ones_cfg] at e2
+    rw [ones_step_cfg_gap hq, ones_cfg] at e3
+    rw [ones_step_cfg_pairs hq, ones_cfg] at e4
+    exact exists_le_of_counts n hq e1 e2 e3 e4
+  · rintro ⟨m, hm, hle⟩ x hx
+    obtain ⟨J, hJ⟩ := exists_isFlux_of_mem m hm
+    exact ones_step_le_of_le hle hJ x hx
+
+/-- **The numbers below a number-conserving one**, listed: they are the `46` of the first appendix
+of Boccara (2007), "Eventually number-conserving cellular automata", stated there on cyclic
+configurations; on the finitely supported configurations of the line it is the zero-preserving
+rules that are meant. -/
+theorem le_conserving_iff_mem (n : Fin 256) :
+    (∃ m ∈ ({170, 184, 204, 226, 240} : Finset (Fin 256)),
+        ∀ a b c, (elementaryRule n a b c).val ≤ (elementaryRule m a b c).val)
+      ↔ n ∈ ({0, 2, 4, 8, 10, 12, 16, 24, 32, 34, 40, 42, 48, 56, 64, 66, 68, 72, 76, 80, 96, 98,
+        112, 128, 130, 132, 136, 138, 140, 144, 152, 160, 162, 168, 170, 176, 184, 192, 194, 196,
+        200, 204, 208, 224, 226, 240} : Finset (Fin 256)) := by
+  revert n
+  decide +kernel
+
+/-- **Exactly `46` elementary rules lie below a number-conserving one** (Boccara 2007, first
+appendix). -/
+theorem card_le_conserving :
+    (Finset.univ.filter fun n : Fin 256 =>
+      ∃ m ∈ ({170, 184, 204, 226, 240} : Finset (Fin 256)),
+        ∀ a b c, (elementaryRule n a b c).val ≤ (elementaryRule m a b c).val).card = 46 := by
+  decide +kernel
 
 /-- **The decision over the quiescent numbers**: the four sums equal `1`, `2`, `2` and `3`
 exactly at the five numbers. -/

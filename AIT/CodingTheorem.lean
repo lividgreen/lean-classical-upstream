@@ -173,9 +173,6 @@ def improves (a : ℕ → ℕ → ℕ) (m : ℕ) : Bool :=
     (decide (m.unpair.1 = 0) || decide (a (m.unpair.1 - 1) m.unpair.2 = 0) ||
       decide (level a m.unpair.1 m.unpair.2 < level a (m.unpair.1 - 1) m.unpair.2))
 
-set_option maxHeartbeats 1000000 in
--- `Computable₂.comp` over this nested `ℕ × ℕ` shape is heavy to elaborate; mirrors
--- `computable₂_firesAt`'s own bump in `AIT/CodingTheoremDecoder.lean`.
 private theorem computable_improves {a : ℕ → ℕ → ℕ} (ha : Computable₂ a) :
     Computable (improves a) := by
   have ht : Primrec fun m : ℕ => (Nat.unpair m).1 := Primrec.fst.comp Primrec.unpair

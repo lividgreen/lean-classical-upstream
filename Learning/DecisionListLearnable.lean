@@ -496,6 +496,7 @@ private theorem default_error_le {e₀ e₁ a₀ a₁ : ℝ} {dT : Bool} (hτ : 
 adversarially within `τ`. -/
 theorem learner_learns (n : ℕ) {τ : ℝ} (hτ : 0 ≤ τ) (D : PMF (Fin n → Bool)) :
     Learns (learner n τ) D (decisionListClass n) τ ((4 * n + 2) * τ) := by
+  refine ⟨hτ, ?_⟩
   intro c hc h hh
   obtain ⟨T, dT, hcT⟩ := hc
   unfold learner at hh
@@ -615,7 +616,7 @@ theorem decisionList_sqDim_le (n : ℕ) (D : PMF (Fin n → Bool)) :
   have hpos : (0 : ℝ) < 8 * n + 5 := by positivity
   have hτ : (0 : ℝ) ≤ 1 / (8 * n + 5) := by positivity
   have hl := learner_learns n hτ D
-  have h := (hl.learnsStateless).sqDim_mul_sq_le (learner_isQueryBounded n (1 / (8 * n + 5))) hτ
+  have h := (hl.learnsStateless).sqDim_mul_sq_le (learner_isQueryBounded n (1 / (8 * n + 5)))
     (by positivity) (by
       have : (1 : ℝ) / (8 * n + 5) = 1 - 2 * ((4 * n + 2) * (1 / (8 * n + 5))) := by
         field_simp

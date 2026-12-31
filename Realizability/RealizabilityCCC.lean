@@ -82,8 +82,8 @@ theorem tracks_comp {A B C : Asm} {rf rg : ℕ} {f : A.carrier → B.carrier}
 instance : Category Asm where
   Hom A B := { f : A.carrier → B.carrier // Trackable A B f }
   id A := ⟨id, idCode, tracks_id A⟩
-  comp f g := ⟨g.1 ∘ f.1, compCode g.2.choose f.2.choose,
-    tracks_comp f.2.choose_spec g.2.choose_spec⟩
+  comp f g := ⟨g.val ∘ f.val, compCode g.property.choose f.property.choose,
+    tracks_comp f.property.choose_spec g.property.choose_spec⟩
   id_comp _ := rfl
   comp_id _ := rfl
   assoc _ _ _ := rfl
@@ -166,13 +166,13 @@ and a code realizes a morphism iff it **tracks** it — the many-realizers ("und
 equality") structure the single-encoding assembly could not express. -/
 def expAsm (A B : Asm) : Asm where
   carrier := { f : A.carrier → B.carrier // Trackable A B f }
-  realizes r f := Tracks A B r f.1
-  realized f := f.2
+  realizes r f := Tracks A B r f.val
+  realized f := f.property
 
 /-- **Evaluation is tracked** — `ev : [A ⇒ B] × A ⟶ B`, `(f, a) ↦ f a`, realized by the universal
 evaluator code (`Realizability.universal_evaluator`). -/
 theorem ev_tracks (A B : Asm) :
-    Trackable (prodAsm (expAsm A B) A) B (fun p => p.1.1 p.2) := by
+    Trackable (prodAsm (expAsm A B) A) B (fun p => p.1.val p.2) := by
   obtain ⟨E, hE⟩ := Realizability.universal_evaluator
   refine ⟨Encodable.encode E, ?_⟩
   rintro ⟨f, a⟩ n hn
@@ -238,9 +238,9 @@ evaluation, `(t c) a = g (c, a)`. Together with the terminal object and binary p
 Cartesian closure. The transpose is `curryFn`; uniqueness is extensional (morphism equality is
 function equality, the realizer existentially quantified). -/
 theorem exp_universal {C A B : Asm} (g : (prodAsm C A) ⟶ B) :
-    ∃! t : C ⟶ expAsm A B, ∀ c a, (t.1 c).1 a = g.1 (c, a) := by
-  obtain ⟨rg, hrg⟩ := g.2
-  refine ⟨⟨curryFn rg g.1 hrg, curry_tracks hrg⟩, fun c a => rfl, ?_⟩
+    ∃! t : C ⟶ expAsm A B, ∀ c a, (t.val c).val a = g.val (c, a) := by
+  obtain ⟨rg, hrg⟩ := g.property
+  refine ⟨⟨curryFn rg g.val hrg, curry_tracks hrg⟩, fun c a => rfl, ?_⟩
   intro t ht
   apply Subtype.ext; funext c; apply Subtype.ext; funext a
   exact ht c a

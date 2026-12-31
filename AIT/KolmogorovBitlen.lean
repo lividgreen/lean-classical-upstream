@@ -53,9 +53,6 @@ namespace KolmogorovComplexity
 
 open Nat.Partrec Nat.Partrec.Code
 
-set_option maxHeartbeats 400000 in
--- The `Partrec.rfind` elaboration + `Primrec₂.nat_iff` bridge are instance-heavy in this imported
--- environment; the default 200k heartbeats is just short.
 /-- `Nat.size` is computable. `Nat.size_le : size m ≤ n ↔ m < 2 ^ n` makes `size m` the least `n`
 with `m < 2 ^ n`, i.e. `Nat.rfind (fun n => m < 2 ^ n)`. -/
 theorem computable_nat_size : Computable Nat.size := by

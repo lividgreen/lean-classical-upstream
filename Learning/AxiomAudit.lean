@@ -9,6 +9,7 @@ public import Learning.SQBounds
 public import Learning.SQEnvelope
 public import Learning.SQObjects
 public import Learning.SQOracle
+public import Learning.VCDimensionOne
 
 
 /-!
@@ -420,3 +421,24 @@ set_option linter.style.longLine false in
 /-- info: 'DualHelly.exists_stream_mistakes_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms DualHelly.exists_stream_mistakes_eq
+
+-- Classes that shatter no two points.
+set_option linter.style.longLine false in
+/-- info: 'VCDimensionOne.exists_mem_unique_label' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms VCDimensionOne.exists_mem_unique_label
+
+set_option linter.style.longLine false in
+/-- info: 'VCDimensionOne.exists_step_toward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms VCDimensionOne.exists_step_toward
+
+set_option linter.style.longLine false in
+/-- info: 'VCDimensionOne.exists_mem_unique_label_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms VCDimensionOne.exists_mem_unique_label_nonvacuous
+
+set_option linter.style.longLine false in
+/-- info: 'VCDimensionOne.exists_step_toward_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms VCDimensionOne.exists_step_toward_nonvacuous

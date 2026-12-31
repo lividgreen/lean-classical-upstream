@@ -75,10 +75,6 @@ private theorem primrec_kOf : Primrec kOf :=
 -- during `Computable` unification.
 attribute [local irreducible] codelen'
 
-set_option maxHeartbeats 1000000 in
--- The `Partrec.rfind`/`fixed_point₂` elaboration over the nested `Code × ℕ` shape is heavy in
--- this imported environment; the default 200k heartbeats is short (mirrors `computable_nat_size`
--- in `AIT/KolmogorovBitlen.lean`).
 /-- Chaitin's bound, abstract form: a computably enumerable relation that asserts only TRUE lower
 bounds on bit-length complexity is bounded by a constant, and the constant is the bit-length of one
 program — a fixed point of the search that enumerates the relation. -/

@@ -307,10 +307,6 @@ private theorem tc_cAllZero_le (N : ℕ) (h : MaskValid N.unpair.2 N.unpair.1) :
 
 /-! ## `cDecide` — `cSolve` composed with the emptiness scan -/
 
-set_option maxHeartbeats 0 in
--- `Code` equality against a fully spelled-out term is deep, plain-delta defeq checking with no
--- propositional content, so it is slow rather than large — it terminates, just past the default
--- cap.
 /-- **`cSolve`'s structure, spelled out.** The only route from the public `cSolve`/`solveVal` to the
 public `svMask`/`svAcc` layer `DecisionList.solve_decides` is stated over: `cAssemble`, `cSvLoop`,
 `cId` and
@@ -320,9 +316,6 @@ private theorem hcode_cSolve : cSolve =
     comp (pair left (comp cReverse (pair (comp right right) (comp left right))))
       (comp (prec cSvInit cSvStep) (pair (pair left right) (comp cReadM left))) := rfl
 
-set_option maxHeartbeats 0 in
--- same slow-not-stuck deep defeq as `hcode_cSolve` above (the closing `rfl` matches
--- `svAcc`/`svMask` against their own unfolding, propositionally trivial but syntactically deep).
 /-- **The bridge.** `solve`'s output mask is `svMask (svAcc n (readM (svInst n)))` — the same
 quantity `DecisionList.solve_decides` and `DecisionList.output_consistent` speak of. -/
 private theorem solveVal_fst_eq (n : ℕ) :
@@ -1133,11 +1126,6 @@ private theorem tc_cForcedCore_le (d0 d1 : ℕ) (h0 : d0 ≤ 1) (h1 : d1 ≤ 1) 
   have hLabel : tc cLabelCore (Nat.pair d0 d1) ≤ 672 := by
     have := hPair3; have := hAnd3; simp only [cLabelCore, tc_comp]; omega
   simp only [cForcedCore, tc_pair]; omega
-
-set_option maxHeartbeats 0 in
--- same slow-not-stuck kernel unfolding as `hcode_cSolve` above: `cSolve`'s `rfind'`-freeness is
--- witnessed purely by the goal's own inductive shape, so `constructor` walks the whole private
--- structure by repeated weak-head reduction — no name from `DecisionListSolver` is ever written.
 
 private theorem rfindFree_cForced : RfindFree cForced := by repeat constructor
 

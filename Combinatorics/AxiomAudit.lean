@@ -1,7 +1,7 @@
 module
 
-public import Combinatorics.BinomialSum
-public import Combinatorics.Kneser
+public import Combinatorics.LaminarFamily
+public import Combinatorics.LinearlyRecurrentWord
 public import Combinatorics.PropertyB
 
 /-!
@@ -44,19 +44,34 @@ set_option linter.style.longLine false in
 #guard_msgs (whitespace := lax) in
 #print axioms PropertyB.not_singleton
 
--- The sum of the binomial coefficients up to `k` against `(e n / k) ^ k`.
+-- The size of a laminar family of nonempty subsets of a nonempty finite set.
 set_option linter.style.longLine false in
-/-- info: 'Nat.sum_range_succ_choose_le_exp_mul_div_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Finset.card_add_one_le_two_mul_card_of_laminar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms Nat.sum_range_succ_choose_le_exp_mul_div_pow
-
--- Kneser's addition theorem for the `j`-fold sumset of one set, derived from the ported two-set form.
-set_option linter.style.longLine false in
-/-- info: 'Finset.kneser_nsmul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Finset.kneser_nsmul
+#print axioms Finset.card_add_one_le_two_mul_card_of_laminar
 
 set_option linter.style.longLine false in
-/-- info: 'Finset.kneser_nsmul_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Finset.card_add_one_le_two_mul_card_of_laminar_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms Finset.kneser_nsmul_nonvacuous
+#print axioms Finset.card_add_one_le_two_mul_card_of_laminar_nonvacuous
+
+-- Linearly recurrent words.
+set_option linter.style.longLine false in
+/-- info: 'linearlyRecurrent_of_periodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms linearlyRecurrent_of_periodic
+
+set_option linter.style.longLine false in
+/-- info: 'LinearlyRecurrent.periodic_of_eventually' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LinearlyRecurrent.periodic_of_eventually
+
+set_option linter.style.longLine false in
+/-- info: 'LinearlyRecurrent.ncard_factors_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LinearlyRecurrent.ncard_factors_le
+
+set_option linter.style.longLine false in
+/-- info: 'LinearlyRecurrent.lt_of_period_stretch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LinearlyRecurrent.lt_of_period_stretch
